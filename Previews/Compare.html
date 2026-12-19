@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nocturne · Сравнение кадров</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080b10;color:#ede7db;font:16px system-ui}
+main{width:min(100%,calc((100dvh - 135px)*16/9));min-width:min(100%,640px);margin:auto}
+header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 10px}
+header{justify-content:space-between}header b{letter-spacing:.2em;font:24px Georgia}span{color:#9aafbf;font-size:13px}
+nav{justify-content:center}button{color:#d6e0e9;background:#141a20;border:1px solid #2c3741;padding:9px 14px;cursor:pointer;border-radius:4px}
+button[aria-pressed=true]{color:#14100e;background:#ebcea4;border-color:#ebcea4}button:hover{border-color:#ffe5be}
+img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+</style>
+<main>
+<header><b>Nocturne</b><span>Unity HDRP · 1920 × 1080 · ← и → для сравнения</span></header>
+<img src="Film.jpg" alt="Вид от входа">
+<nav aria-label="Ракурсы"></nav>
+</main>
+<script>
+const shots=[['Before','До'],['Film','После'],['Fast','Performance'],['moon','Без фонарика'],['rain','Окно'],['candle','Стол'],['crt','Телевизор'],['door','Дверь']];
+const nav=document.querySelector('nav'), photo=document.querySelector('img');
+let current=1;
+function select(n){
+ current=(n+shots.length)%shots.length;
+ photo.src=shots[current][0]+'.jpg';
+ photo.alt=shots[current][1];
+ Array.from(nav.children).forEach((button,i)=>button.setAttribute('aria-pressed',i===current));
+}
+shots.forEach(([src,title],i)=>{
+ const b=document.createElement('button');
+ b.textContent=title;
+ b.onclick=()=>select(i);
+ nav.appendChild(b);
+});
+select(1);
+document.onkeydown=e=>{
+ if(e.key==='ArrowLeft')select(current-1);
+ if(e.key==='ArrowRight')select(current+1);
+};
+</script>
+</html>

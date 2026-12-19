@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patina · Свет и тени</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0c10;color:#ebe8e3;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1580px;margin:auto;padding:3vh 4vw}h1{font:normal clamp(24px,3vw,42px) Georgia;margin:6px 0 15px}small{letter-spacing:.18em;color:#acbaca}
+section{margin:14px 0;position:relative;aspect-ratio:16/9;--edge:50%;overflow:hidden}
+img{width:100%;position:absolute;display:block;inset:0}#later{clip-path:inset(0 0 0 var(--edge))}
+b{font-weight:500;position:absolute;top:3%;padding:5px 12px;background:#070b11cb;border:1px solid #fff3;border-radius:4px}
+#divider{position:absolute;inset:0 auto 0 var(--edge);width:1px;background:#fffc}
+#divider:after{position:absolute;top:50%;content:"‹  ›";color:#f7f4e9;background:#16191e;border:1px solid #fffb;transform:translate(-50%,-50%);border-radius:100%;display:grid;place-items:center;width:36px;height:36px;font-size:19px}
+input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:ew-resize;margin:0;touch-action:none}
+section:focus-within{outline:1px solid #ad9278}
+nav{display:flex;gap:6px;flex-wrap:wrap}button{font:inherit;border-radius:4px;cursor:pointer;padding:6px 11px;background:#14191e;color:#ccdae7;border:1px solid #343946}button[aria-pressed=true]{background:#e1d0b8;color:#120f0c}p{color:#b0b7c5}
+</style>
+<main>
+<small>DON’T LOOK AWAY　/　PATINA</small>
+<h1>Свет и тени в гостиной</h1>
+<nav></nav>
+<section>
+<img id="early" alt="Исходный свет"><img id="later" alt="Новый свет">
+<b style="left:2%">До</b><b style="right:2%">После</b>
+<div id="divider"></div>
+<input type="range" value="50" aria-label="Граница сравнения">
+</section>
+<p>Передвигай границу мышью или стрелками. Обе версии сняты в Unity с одинаковых позиций. Разрешение 1920 × 1080, режим Cinematic.</p>
+</main>
+<script>
+const angles=['Общий план','Диван','Свеча','Телевизор','Лунный свет','Вход','С фонариком'];
+const nav=document.querySelector('nav');
+angles.forEach((name,i)=>{
+ const btn=document.createElement('button');
+ btn.textContent=name;
+ btn.onclick=()=>{
+  document.querySelector('#early').src='Before'+i+'.jpg';
+  document.querySelector('#later').src='After'+i+'.jpg';
+  for(const item of nav.children)item.setAttribute('aria-pressed',item===btn);
+ };
+ nav.append(btn);
+});
+nav.firstChild.click();
+document.querySelector('input').oninput=e=>document.querySelector('section').style.setProperty('--edge',e.target.value+'%');
+</script></html>
