@@ -45,7 +45,8 @@ def expressions():
             lower=smooth(.5+(upperLip[i]-lowerLip[i])/(.48+.19*abs(x)))
             add('UpperLip',g(1.12,150.12,1.24,.8)*(1-lower),0,-.17,.45)
             add('LowerLip',g(1.12,149.36,1.47,.78)*lower,0,-.14,-.45)
-exec(compile(src.replace('cut(face,lambda','expressions()\ncut(face,lambda'),'build_wraith.py','exec'))
+exec(compile((folder/'anatomy.py').read_text(encoding='utf-8-sig'),'anatomy.py','exec'))
+exec(compile(src.replace('cut(face,lambda','expressions()\ndetail_model()\ncut(face,lambda'),'build_wraith.py','exec'))
 arm.animation_data_clear()
 arm.location=(0,0,0)
 bpy.context.view_layer.update()
@@ -89,6 +90,8 @@ for side in sides:
                 if w>.001:
                     old.add([v.index],wt*(1-w),'REPLACE')
                     roll.add([v.index],wt*w,'REPLACE')
+fingertips()
+anatomyUV(face);anatomyUV(body)
 # A dark, rounded tongue behind the lower teeth.
 def tongue(t,a):
     r=sin(pi*t)*1.54

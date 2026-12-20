@@ -12,7 +12,7 @@ public sealed class VisitorStudio:MonoBehaviour{
     public int shot;
     public float time;
     public bool paused,slow,manual;
-    bool bright,hud=true;
+    bool bright,inspect,hud=true;
     float orbit,zoom;
     float[] durations={6.4f,5.6f,5};
     static float E(float t,float a,float b)=>SmoothStep(0,1,InverseLerp(a,b,t));
@@ -24,6 +24,7 @@ public sealed class VisitorStudio:MonoBehaviour{
         if(Input.GetKeyDown(KeyCode.R))time=zoom=orbit=0;
         if(Input.GetKeyDown(KeyCode.Space))paused=!paused;
         if(Input.GetKeyDown(KeyCode.H))hud=!hud;
+        if(Input.GetKeyDown(KeyCode.D))inspect=!inspect;
         if(Input.GetKeyDown(KeyCode.L))bright=!bright;
         if(Input.GetKeyDown(KeyCode.S))slow=!slow;
         if(Input.GetMouseButton(1))orbit=Clamp(orbit+Input.GetAxisRaw("Mouse X")*2,-45,45);
@@ -74,7 +75,9 @@ public sealed class VisitorStudio:MonoBehaviour{
             V palm=new V(-sign,0,-.1f);
             float curl=.54f+.12f*Sin(t*2+i);
             if(peek && i==1){
-                goal=Mark+new V(.098f-.319f*(1-E(lead,0,.56f)),1.185f+.072f*lead,-.026f+.186f*(1-E(lead,.5f,.95f)));
+                // Clear the stile before curling around it. Draw the wrist back as the fingertips tighten.
+                float contact=-.0155f-.004f*E(t,1.72f,2.2f)-.0015f*E(t,5.21f,5.44f);
+                goal=Mark+new V(.098f-.319f*(1-E(lead,0,.56f)),1.185f+.072f*lead,Lerp(.258f,contact,E(lead,.47f,.92f)));
                 aim=V.Slerp(new V(.035f,.13f,-1),new V(-1,.18f,-.49f),E(lead,.64f,1));
                 palm=new V(-.47f,0,1);
                 curl=.52f*lead;
@@ -89,9 +92,14 @@ public sealed class VisitorStudio:MonoBehaviour{
         }
         V focus=Mark+(peek?new V(.102f,1.386f,.02f):portrait?new V(0,1.445f,.094f):new V(.072f,1.345f,-.043f));
         V camPos=Mark+(peek?new V(.32f,1.48f,-1.17f+.17f*rise):portrait?new V(.033f-.092f*t/5.6f,1.484f,-.57f+.044f*gasp):new V(1.22f-.14f*riseArm,1.43f,.27f-.255f*riseArm));
+        if(inspect){
+            if(peek)focus=Mark+new V(.015f,1.261f,-.06f);
+            else if(portrait)focus=Mark+new V(.002f,1.42f,.04f);
+            else focus=Mark+new V(.219f,1.39f,-.15f);
+        }
         cam.transform.position=focus+Q.AngleAxis(orbit,V.up)*(camPos-focus);
         cam.transform.LookAt(focus);
-        cam.fieldOfView=Clamp((peek?34:portrait?29:43)-zoom,12,65);
+        cam.fieldOfView=Clamp((inspect?(peek?12:portrait?20:19):(peek?34:portrait?29:43))-zoom,8,65);
         V watch=V.Lerp(r.Center+new V(-.45f,-.64f,-1.19f),cam.transform.position,E(gaze,0,.54f));
         float blink=portrait?P(t,.43f,.51f,.56f,.69f):peek?P(t,2.63f,2.71f,2.76f,2.89f):0;
         r.Expression(t,watch,gaze,smile,gasp,blink,roll);
@@ -104,6 +112,6 @@ public sealed class VisitorStudio:MonoBehaviour{
     }
     void OnGUI(){
         if(!hud||manual)return;
-        GUI.Box(new Rect(10,Screen.height-44,Min(Screen.width-20,870),32),"1  Дверь     2  Лицо     3  Опора     |     Пробел  Пауза     S  ×0.25     R  Повтор     L  Свет     ПКМ  Обзор     H  Скрыть");
+        GUI.Box(new Rect(10,Screen.height-44,Min(Screen.width-20,870),32),"1  Дверь     2  Лицо     3  Опора     |     Пробел  Пауза     S  ×0.25     R  Повтор     D  Детали    L  Свет     ПКМ  Обзор     H  Скрыть");
     }
 }

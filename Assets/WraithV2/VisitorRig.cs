@@ -45,7 +45,13 @@ public sealed class VisitorRig : MonoBehaviour
             V curl=V.Cross(dir,palm).normalized;
             for(int f=0;f<5;f++){
                 float bend=grip*(.73f+.073f*f)+.053f*Sin(time*3+f*1.72f);
-                if(gripEdge)bend*=.72f+.28f*Sin(time*5-f);
+                if(gripEdge){
+                    // Settle from index to pinky. Only the fingertips tighten at the cue.
+                    float catchUp=SmoothStep(0,1,InverseLerp(1.63f+f*.065f,1.92f+f*.065f,time));
+                    float tense=SmoothStep(0,1,InverseLerp(5.21f,5.44f,time));
+                    bend=grip*(.3f+.39f*catchUp+.075f*(f-2)+.17f*tense)+.019f*Sin(time*4-f);
+                    if(f==0)bend*=.52f;
+                }
                 for(int j=0;j<3;j++){
                     Transform joint=digits[f*3+j];
                     float angle=(f==0?13:j==1?41:j==2?19:17)*bend;

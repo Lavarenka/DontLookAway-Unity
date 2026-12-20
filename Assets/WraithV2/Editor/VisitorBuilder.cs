@@ -72,15 +72,15 @@ public static class VisitorBuilder{
             digits=new[]{"Thumb","Index","Middle","Ring","Pinky"}.SelectMany(f=>Enumerable.Range(1,3).Select(i=>B(side+"Hand"+f+i))).ToArray()}).ToArray();
         r.legs=sides.Select(side=>new VisitorRig.Limb{a=B(side+"UpLeg"),b=B(side+"Leg"),end=B(side+"Foot"),toe=B(side+"ToeBase")}).ToArray();
         Material eye=Iris();
-        var tongue=new Material(Source("Mouth")){name="Tongue"};
-        tongue.SetColor("_BaseColor",new Color(.21f,.055f,.072f));tongue.SetFloat("_Smoothness",.54f);
-        tongue=Save(tongue,"Tongue.mat");
-        var skin=new Material(Source("Skin")){name="Cold hands"};
-        skin.SetColor("_BaseColor",new Color(.58f,.55f,.532f));skin=Save(skin,"Hands.mat");
         foreach(var sk in model.GetComponentsInChildren<SkinnedMeshRenderer>()){
             if(sk.name=="Face")r.face=sk;
             if(sk.name=="Lashes")r.lashes=sk;
-            sk.sharedMaterial=sk.name.StartsWith("Eye")?eye:sk.name=="Tongue"?tongue:sk.name=="Skin"?skin:Source(sk.name.StartsWith("Button")?"Button":sk.name);
+            sk.sharedMaterial=sk.name switch {
+                "Enamel" or "Nails" or "Tongue" or "Gingiva"=>Dermis.Layer(sk.name),
+                "Skin" or "Face"=>Dermis.Skin(sk.sharedMesh,sk.name=="Face"),
+                "EyeL" or "EyeR"=>eye,
+                _=>Source(sk.name.StartsWith("Button")?"Button":sk.name)
+            };
             if(!sk.sharedMaterial)throw new System.Exception("No material "+sk.name);
             sk.updateWhenOffscreen=true;
         }

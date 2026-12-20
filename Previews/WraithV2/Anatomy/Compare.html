@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wraith II · Анатомия</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101114;color:#eee;font:15px system-ui}main{max-width:min(1600px,154vh);width:95%;margin:auto;padding:18px 0}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header,footer{justify-content:space-between}
+h1{font:normal 24px Georgia;margin:0 0 8px}a{color:#cfb49b}button,span{color:inherit;font:inherit;border-radius:4px;padding:.45em .75em;background:#222429;border:1px solid #46474a}button{cursor:pointer}button[aria-pressed=true]{color:#181611;background:#d6bf9e}
+figure{position:relative;aspect-ratio:16/9;background:black;margin:14px 0;overflow:hidden;--x:50%}img,input,b{position:absolute;inset:0;width:100%;height:100%;margin:0}#after{clip-path:inset(0 0 0 var(--x))}b{left:var(--x);width:1px;background:#fff9}span{position:absolute;bottom:3%;left:2%;background:#0c0c0cbb}span+span{left:auto;right:2%}input{appearance:none;background:none;cursor:ew-resize}input::-webkit-slider-thumb{appearance:none;width:22px;height:38px;background:#d6bf9e;border:6px solid #171717;border-radius:99px}footer{color:#aaa}button:hover{border-color:#cfb49b}
+</style>
+<main>
+<header><h1>Wraith II &nbsp; / &nbsp; Кожа и анатомия</h1><a href="../Visitor.mp4">Видео · 17 сек</a></header>
+<nav></nav>
+<figure><img id="before" alt="Исходная версия"><img id="after" alt="После доработки"><b></b><span>До</span><span>После</span><input type="range" min="0" max="100" aria-label="Граница сравнения"></figure>
+<footer>Перетащите разделитель или нажмите и удерживайте пробел, чтобы увидеть прежнюю версию.<small>Unity HDRP &nbsp;·&nbsp; 1600 × 900</small></footer>
+</main>
+<script>
+const fig=document.querySelector('figure'), bar=document.querySelector('input'), nav=document.querySelector('nav');
+const wipe=v=>fig.style.setProperty('--x',v+'%');
+bar.oninput=()=>wipe(bar.value);
+for(const [n,label] of [[240,'Взгляд'],[285,'Улыбка'],[312,'Крик'],[105,'Хват'],[135,'У двери'],[458,'Упор']]){
+ const btn=document.createElement('button');btn.textContent=label;nav.append(btn);
+ btn.onclick=()=>{
+   document.getElementById('before').src='Before'+n+'.jpg';
+   document.getElementById('after').src='After'+n+'.jpg';
+   for(const el of nav.children)el.setAttribute('aria-pressed',el===btn);
+ };
+}
+nav.firstChild.click();
+window.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();wipe(100)}};
+window.onkeyup=e=>{if(e.code==='Space')wipe(bar.value)};
+window.onblur=()=>wipe(bar.value);
+</script></html>
