@@ -9,6 +9,7 @@ public sealed class VisitorRig : MonoBehaviour
 {
     public SkinnedMeshRenderer face,lashes;
     public VisitorHair hair;
+    public VisitorGown gown;
     public Transform skull,neck,waist,chest,hips,jaw,top,front;
     public Transform[] eyes;
     public Limb[] arms,legs;

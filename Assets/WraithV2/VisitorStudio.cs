@@ -14,14 +14,14 @@ public sealed class VisitorStudio:MonoBehaviour{
     public bool paused,slow,manual;
     bool bright,inspect,hud=true;
     float orbit,zoom;
-    float[] durations={6.4f,5.6f,5};
+    float[] durations={6.4f,5.6f,5,5,5,5};
     static float E(float t,float a,float b)=>SmoothStep(0,1,InverseLerp(a,b,t));
     static float P(float t,float a,float b,float c,float d)=>E(t,a,b)*(1-E(t,c,d));
     void Start(){Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
     void Update(){
         if(manual)return;
         int was=shot;float prior=time;
-        for(int i=0;i<3;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i))){shot=i;time=zoom=orbit=0;paused=false;}
+        for(int i=0;i<durations.Length;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i))){shot=i;time=zoom=orbit=0;paused=false;}
         if(Input.GetKeyDown(KeyCode.R))time=zoom=orbit=0;
         if(Input.GetKeyDown(KeyCode.Space))paused=!paused;
         if(Input.GetKeyDown(KeyCode.H))hud=!hud;
@@ -34,6 +34,7 @@ public sealed class VisitorStudio:MonoBehaviour{
         else if(Input.GetKeyDown(KeyCode.RightArrow))time+=1f/30;
         else if(Input.GetKeyDown(KeyCode.LeftArrow))time=Max(0,time-1f/30);
         if(time>durations[shot])time=0;
+        actor.gown.PlaybackStep(Abs(time-prior),was!=shot || (time==0 && prior>0));
         actor.hair.PlaybackStep(Abs(time-prior),was!=shot || (time==0 && prior>0));
     }
     void LateUpdate(){Evaluate();}
@@ -41,6 +42,8 @@ public sealed class VisitorStudio:MonoBehaviour{
         var r=actor;
         r.ResetPose();
         float t=time;
+        r.gown.ClearSurface();
+        if(shot>=3){FabricStudy(r,t);return;}
         bool peek=shot==0,portrait=shot==1;
         float lead=P(t,.25f,1.22f,5.69f,6.32f);
         float rise=P(t,1.11f,3.21f,5.17f,5.89f);
@@ -76,9 +79,9 @@ public sealed class VisitorStudio:MonoBehaviour{
             V palm=new V(-sign,0,-.1f);
             float curl=.54f+.12f*Sin(t*2+i);
             if(peek && i==1){
-                // Clear the stile before curling around it. Draw the wrist back as the fingertips tighten.
+                // Start wide of the shoulder seam, then clear the stile before curling around it. Draw the wrist back as the fingertips tighten.
                 float contact=-.0155f-.004f*E(t,1.72f,2.2f)-.0015f*E(t,5.21f,5.44f);
-                goal=Mark+new V(.098f-.319f*(1-E(lead,0,.56f)),1.185f+.072f*lead,Lerp(.258f,contact,E(lead,.47f,.92f)));
+                goal=Mark+new V(.098f-.251f*(1-E(lead,0,.56f)),1.185f+.072f*lead,Lerp(.258f,contact,E(lead,.47f,.92f)));
                 aim=V.Slerp(new V(.035f,.13f,-1),new V(-1,.18f,-.49f),E(lead,.64f,1));
                 palm=new V(-.47f,0,1);
                 curl=.52f*lead;
@@ -111,8 +114,79 @@ public sealed class VisitorStudio:MonoBehaviour{
         rim.transform.position=Mark+new V(-.56f,1.85f,.64f);
         rim.intensity=portrait?3.1f:3.35f;
     }
+    // A common contact frame lets us examine exactly the same gait on both surfaces.
+    void FabricStudy(VisitorRig r,float t){
+        bool wall=shot==4,standing=shot==5;
+        door.SetActive(false);
+        V normal=wall?V.forward:V.up,travel=wall?V.up:V.back;
+        V plane=wall?new V(1.44f,1.88f,-3.895f):new V(.81f,.013f,.74f);
+        r.gown.SetSurface(plane,normal);
+        Q frame=standing?Q.identity:Q.LookRotation(normal,travel);
+        V side=frame*V.right;
+        float phase=2*PI*t/1.82f;
+        float motion=t*.141f-.33f;
+        V origin=plane+travel*motion;
+        r.transform.position=standing?plane:origin;
+        r.hips.rotation=frame*r.hips.rotation;
+        r.hips.position=standing?plane+V.up*.858f:origin+normal*(.383f+.012f*Cos(phase*2))+side*(.023f*Sin(phase));
+        float glance=P(t,2.01f,2.47f,3.42f,4.45f);
+        r.waist.rotation=Q.AngleAxis(standing?3*Sin(t*2):4*Cos(phase),side)*r.waist.rotation;
+        r.chest.rotation=Q.AngleAxis(standing?11*Sin(t*1.4f):6*Sin(phase),frame*V.up)*r.chest.rotation;
+        if(!standing){
+            r.neck.rotation=Q.AngleAxis(29,side)*r.neck.rotation;
+            r.skull.rotation=Q.AngleAxis(wall?20:39,side)*r.skull.rotation;
+            r.neck.rotation=Q.AngleAxis((wall?83:-61)*glance,travel)*r.neck.rotation;
+        }
+        for(int i=0;i<2;i++){
+            var leg=r.legs[i];var arm=r.arms[i];
+            float sign=i==0?-1:1;
+            if(standing){
+                V old=leg.toe.position-leg.end.position;
+                leg.Place(plane+new V(.123f*sign,.081f,.04f*sign),V.back+V.right*sign*.15f);
+                leg.end.rotation=Q.FromToRotation(leg.toe.position-leg.end.position,old)*leg.end.rotation;
+                arm.Place(arm.a.position+new V(sign*.194f,-.426f,-.065f),V.back+V.right*sign);
+                arm.Fingers(new V(.16f*sign,-1,-.1f).normalized,-sign*V.right,.37f,t+i,false);
+                continue;
+            }
+            float step=phase+i*PI;
+            // Opposite hand and knee lift together while the other palm stays planted.
+            float handCycle=Repeat(step/(2*PI),1);
+            float lift=Pow(Max(0,-Sin(step)),2);
+            float stride=.064f*Cos(step);
+            // Knees load the cloth first, then the ankle and toes trail along the plane.
+            V knee=origin+side*(sign*.169f)+normal*(.128f+.048f*lift-.30f*stride);
+            V depth=V.ProjectOnPlane(knee-leg.a.position,travel);
+            float thigh=V.Distance(leg.b.position,leg.a.position);
+            knee=leg.a.position+depth-travel*Sqrt(Max(.001f,thigh*thigh-depth.sqrMagnitude));
+            leg.a.rotation=Q.FromToRotation(leg.b.position-leg.a.position,knee-leg.a.position)*leg.a.rotation;
+            V ankle=origin+side*(sign*.151f)+normal*(.124f+.038f*lift)-travel*(.67f-stride);
+            leg.b.rotation=Q.FromToRotation(leg.end.position-leg.b.position,ankle-leg.b.position)*leg.b.rotation;
+            leg.end.rotation=Q.FromToRotation(leg.toe.position-leg.end.position,-normal*.091f-travel*.112f)*leg.end.rotation;
+            float reach=Pow(Max(0,Sin(step)),2);
+            float handAdvance=handCycle<.5f?SmoothStep(-.064f,.064f,handCycle*2):.064f-(handCycle-.5f)*.256f;
+            V grip=origin+normal*(.048f+.075f*reach)+travel*(.487f+handAdvance)+side*sign*.235f;
+            arm.Place(grip,side*(sign*.57f)-travel*.92f);
+            arm.Fingers((travel+side*.15f*sign-normal*.15f).normalized,-normal,.12f+.3f*reach,t+i,false);
+        }
+        V aim=standing?plane+V.up*.847f:origin+normal*.30f+travel*(wall?.047f:0);
+        V camera=standing?plane+new V(.59f+.36f*Sin(t),1.06f,-2.21f):
+            aim+normal*(wall?1.74f:.34f)+side*(wall?-.99f:1.41f)+travel*(wall?.045f:1.07f);
+        if(inspect){
+            aim=standing?plane+V.up*.69f:origin+normal*.253f-travel*.27f;
+            camera=aim+(camera-aim).normalized*1.06f;
+        }
+        cam.transform.position=aim+Q.AngleAxis(orbit,V.up)*(camera-aim);
+        cam.transform.LookAt(aim);
+        cam.fieldOfView=Clamp((standing?46:wall?48:43)-zoom,12,70);
+        r.Expression(t,cam.transform.position,.89f,.34f*glance,0,0,-9+6*glance);
+        key.enabled=true;key.transform.localPosition=new V(-.18f,.19f,.01f);
+        key.transform.LookAt(aim);key.spotAngle=79;key.innerSpotAngle=45;
+        key.intensity=(bright?2.1f:1)*(inspect?1.35f:standing?8.3f:wall?6.4f:3.75f);
+        rim.transform.position=wall?aim+side*.56f+normal*.63f+travel*.68f:aim-side*.91f+normal*.62f+travel*.19f;
+        rim.intensity=wall?2.15f:4.2f;
+    }
     void OnGUI(){
         if(!hud||manual)return;
-        GUI.Box(new Rect(10,Screen.height-44,Min(Screen.width-20,870),32),"1  Дверь     2  Лицо     3  Опора     |     Пробел  Пауза     S  ×0.25     R  Повтор     D  Детали    L  Свет     ПКМ  Обзор     H  Скрыть");
+        GUI.Box(new Rect(10,Screen.height-44,Min(Screen.width-20,1040),32),"1 Дверь   2 Лицо   3 Опора   4 Пол   5 Стена   6 Платье    |    Пробел Пауза   S ×0.25   R Повтор   D Детали   L Свет   ПКМ Обзор   H Скрыть");
     }
 }

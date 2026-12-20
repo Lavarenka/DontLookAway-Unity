@@ -85,6 +85,7 @@ public static class VisitorBuilder{
             sk.updateWhenOffscreen=true;
         }
         var locks=new GameObject("Hair");locks.transform.SetParent(obj.transform,false);
+        VisitorTailor.Bind(r);
         VisitorFibres.Bind(r,locks,B("Sternum"));
         Debug.Log("RIG2 "+r.Center+" feet "+r.legs[0].end.position+" head "+r.skull.position+" shapes "+r.face.sharedMesh.blendShapeCount+" lash "+r.lashes.sharedMesh.blendShapeCount);
         PrefabUtility.SaveAsPrefabAssetAndConnect(obj,Dir+"Visitor.prefab",InteractionMode.AutomatedAction);

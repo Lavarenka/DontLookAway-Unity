@@ -62,6 +62,10 @@ public sealed class VisitorHair : MonoBehaviour
     }
     V lastHead,lastFront,head,up,forward,across;
     bool ready;
+    V supportN;float supportD;
+    public void SetSupport(V point,V normal){
+        supportN=normal.normalized;supportD=V.Dot(point,supportN);
+    }
     Mesh mesh;
     static float Ease(float x)=>x*x*(3-2*x);
     static float Ramp(float x,float a,float b)=>Ease(Clamp01((x-a)/(b-a)));
@@ -217,7 +221,8 @@ public sealed class VisitorHair : MonoBehaviour
         [NativeDisableParallelForRestriction,WriteOnly] public NativeArray<Vector4> tangents;
         public float scale;
         public Matrix4x4 inv;
-        public V gravity,up;
+        public V gravity,up,supportN;
+        public float supportD;
         public int steps;
         int baseIndex;
 
@@ -229,6 +234,7 @@ public sealed class VisitorHair : MonoBehaviour
         }
         void Resolve(ref V p,int count,float pad){
             for(int n=0;n<count;n++)body[near[baseIndex+n]].Push(ref p,pad);
+            p+=supportN*Max(0,supportD+pad-V.Dot(p,supportN));
         }
         void Relax(int start,float link,int passes){
             int first=start+Root+1;
@@ -240,7 +246,7 @@ public sealed class VisitorHair : MonoBehaviour
                     points[i]-=(i==first?1:.64f)*pull;
                     if(pass+1==passes || pass==1){
                         int count=Nearby(points[i],.039f*scale);
-                        if(count>0){
+                        if(count>0||V.Dot(points[i],supportN)<supportD+.015f*scale){
                             V before=points[i];
                             V resolved=before;
                             Resolve(ref resolved,count,.014f*scale);
@@ -305,7 +311,7 @@ public sealed class VisitorHair : MonoBehaviour
                     V centre=p+scale*spread*(lat*offset+outDir*lift);
                     V half=edge*(scale*f.width*taper*.5f);
                     V l=centre-half,r=centre+half;
-                    if(count!=0){
+                    if(count!=0||V.Dot(p,supportN)<supportD+.068f*scale){
                         float margin=(.005f+u*u*.006f)*scale;
                         for(int pass=0;pass<2;pass++){
                             Resolve(ref l,count,margin);Resolve(ref r,count,margin);
@@ -338,7 +344,7 @@ public sealed class VisitorHair : MonoBehaviour
         var inv=transform.worldToLocalMatrix;
         var solve=new Solve{body=body,locks=locks,fibres=fibres,target=target,points=points,
             previous=previous,near=near,positions=positions,normals=normals,tangents=tangents,
-            scale=scale,inv=inv,gravity=gravity,up=up,steps=steps};
+            scale=scale,inv=inv,gravity=gravity,up=up,steps=steps,supportN=supportN,supportD=supportD};
         solve.Schedule(Strands,6).Complete();
         mesh.SetVertices(positions);mesh.SetNormals(normals);mesh.SetTangents(tangents);
         mesh.bounds=new Bounds(inv.MultiplyPoint3x4(head),V.one*(2.35f*scale/Max(.001f,transform.lossyScale.x)));
