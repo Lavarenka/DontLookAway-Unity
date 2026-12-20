@@ -1857,7 +1857,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VisitorRig
   face: {fileID: 3400202871562126346}
   lashes: {fileID: 5342096374405328707}
-  hair: {fileID: 7453953412647186189}
+  hair: {fileID: 8174200662056378360}
   skull: {fileID: 8192948546460537434}
   neck: {fileID: 2652337092500922033}
   waist: {fileID: 869413278919109595}
@@ -4603,7 +4603,7 @@ GameObject:
   - component: {fileID: 6458718718213569919}
   - component: {fileID: 1725759108953570951}
   - component: {fileID: 8590144097980398551}
-  - component: {fileID: 7453953412647186189}
+  - component: {fileID: 8174200662056378360}
   m_Layer: 0
   m_Name: Hair
   m_TagString: Untagged
@@ -4651,7 +4651,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f198f4cb807b53345a732970ae141d0f, type: 2}
+  - {fileID: 2100000, guid: 93839da7cf6b4384386897d2b0f943bd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4683,7 +4683,7 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6688853973267000230}
   m_Mesh: {fileID: 0}
---- !u!114 &7453953412647186189
+--- !u!114 &8174200662056378360
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4692,26 +4692,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 6688853973267000230}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0f9cb3fcec1805409916a42324e6987, type: 3}
+  m_Script: {fileID: 11500000, guid: e09a3bd05eb44fc45b3e75f1bcb39fc1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WraithHair
-  head: {fileID: 8192948546460537434}
-  crown: {fileID: 6460474692960802441}
-  brow: {fileID: 6470286187035155936}
-  neck: {fileID: 2652337092500922033}
-  chest: {fileID: 4888110455401068016}
+  m_EditorClassIdentifier: Assembly-CSharp::VisitorHair
+  rig: {fileID: 3843384777819796872}
   sternum: {fileID: 702386052730063823}
-  waist: {fileID: 3031627249116152341}
-  hips: {fileID: 6378968380082067814}
-  shoulders:
-  - {fileID: 5362436079366330085}
-  - {fileID: 2830329031620819123}
-  elbows:
-  - {fileID: 4366973570134838107}
-  - {fileID: 1030303276358352964}
-  hands:
-  - {fileID: 458164609284459275}
-  - {fileID: 2085466839048626736}
 --- !u!1 &6702878250294448727
 GameObject:
   m_ObjectHideFlags: 0

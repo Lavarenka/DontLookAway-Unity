@@ -85,10 +85,7 @@ public static class VisitorBuilder{
             sk.updateWhenOffscreen=true;
         }
         var locks=new GameObject("Hair");locks.transform.SetParent(obj.transform,false);
-        var h=r.hair=locks.AddComponent<WraithHair>();
-        h.head=r.skull;h.neck=r.neck;h.chest=r.chest;h.hips=r.hips;h.crown=r.top;h.brow=r.front;h.waist=B("Waist");h.sternum=B("Sternum");
-        h.shoulders=r.arms.Select(k=>k.a).ToArray();h.elbows=r.arms.Select(k=>k.b).ToArray();h.hands=r.arms.Select(k=>k.end).ToArray();
-        locks.GetComponent<MeshRenderer>().sharedMaterial=Source("Hair");
+        VisitorFibres.Bind(r,locks,B("Sternum"));
         Debug.Log("RIG2 "+r.Center+" feet "+r.legs[0].end.position+" head "+r.skull.position+" shapes "+r.face.sharedMesh.blendShapeCount+" lash "+r.lashes.sharedMesh.blendShapeCount);
         PrefabUtility.SaveAsPrefabAssetAndConnect(obj,Dir+"Visitor.prefab",InteractionMode.AutomatedAction);
         return r;

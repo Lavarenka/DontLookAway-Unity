@@ -20,6 +20,7 @@ public sealed class VisitorStudio:MonoBehaviour{
     void Start(){Cursor.lockState=CursorLockMode.None;Cursor.visible=true;}
     void Update(){
         if(manual)return;
+        int was=shot;float prior=time;
         for(int i=0;i<3;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i))){shot=i;time=zoom=orbit=0;paused=false;}
         if(Input.GetKeyDown(KeyCode.R))time=zoom=orbit=0;
         if(Input.GetKeyDown(KeyCode.Space))paused=!paused;
@@ -33,7 +34,7 @@ public sealed class VisitorStudio:MonoBehaviour{
         else if(Input.GetKeyDown(KeyCode.RightArrow))time+=1f/30;
         else if(Input.GetKeyDown(KeyCode.LeftArrow))time=Max(0,time-1f/30);
         if(time>durations[shot])time=0;
-        actor.hair.enabled=!paused;
+        actor.hair.PlaybackStep(Abs(time-prior),was!=shot || (time==0 && prior>0));
     }
     void LateUpdate(){Evaluate();}
     public void Evaluate(){

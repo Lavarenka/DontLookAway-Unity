@@ -8,7 +8,7 @@ using static UnityEngine.Mathf;
 public sealed class VisitorRig : MonoBehaviour
 {
     public SkinnedMeshRenderer face,lashes;
-    public WraithHair hair;
+    public VisitorHair hair;
     public Transform skull,neck,waist,chest,hips,jaw,top,front;
     public Transform[] eyes;
     public Limb[] arms,legs;
