@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Game/Arrival.unity
+    guid: f0617fec0a8a7244dbb1e0ae37231422
+  - enabled: 1
     path: Assets/Nocturne/Nocturne.unity
     guid: 6803becddeb31964085caeee8ad67c4a
   - enabled: 0
