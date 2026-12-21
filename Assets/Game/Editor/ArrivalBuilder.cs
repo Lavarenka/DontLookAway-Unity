@@ -154,6 +154,8 @@ public partial class ArrivalBuilder
             V p=v[i]/scale,a=n[i];
             uv[i]=Abs(a.y)>.72f?new Vector2(p.x,p.z):
                 new Vector2(Abs(a.x)>Abs(a.z)?p.z:p.x,p.y);
+            if(m==tiles && Abs(a.y)>.35f)uv[i]=new Vector2(p.z,p.y/Sqrt(Max(.04f,1-a.y*a.y)));
+            if(m==oak && Abs(a.z)>.5f)uv[i]=new Vector2(p.y,p.x);
             if(m==wood && (root.name=="Boundary"||root.name=="Gate"))uv[i]=new Vector2(uv[i].y,uv[i].x);
         }
         mesh.uv=uv;mesh.RecalculateTangents();
@@ -288,86 +290,6 @@ public partial class ArrivalBuilder
             Part(stone,ball,new V(x,0,z),new V(r*1.33f,r*.84f,r),R.rotation);
         }
         Group("Details");
-        Box(metal,.815f,1.58f,2.58f,.13f,.34f,.057f);
-        Part(trim,ball,new V(.815f,1.63f,2.52f),V.one*.133f,Q.identity);
-        Box(wood,1.4f,.522f,1.91f,1.35f,.022f,.65f);
-        Box(stone,0,.25f,7.5f,13.16f,.58f,9.15f);
-        Box(stone,-3.55f,.25f,3,6.03f,.58f,2.71f);
-        foreach(float x in new[]{-6.36f,-.73f,6.32f}){
-            float z=x<0?1.41f:2.77f;
-            Part(metal,round,new V(x,3.44f,z),new V(.12f,3.22f,.12f),Q.identity);
-            for(int j=0;j<5;j++)Part(metal,round,new V(x,.65f+j*1.36f,z),new V(.147f,.035f,.147f),Q.identity);
-        }
-        foreach(float x in new[]{-4.84f,-2.26f,4.88f}){
-            float z=x<0?1.42f:2.73f;
-            foreach(int s in new[]{-1,1}){
-                Box(wood,x+1.135f*s,2.04f,z,.598f,2.17f,.064f);
-                for(int i=0;i<16;i++)Box(trim,x+1.135f*s,.98f+i*.133f,z-.06f,.55f,.043f,.068f);
-            }
-        }
-        foreach(float x in new[]{-.19f,2.99f}){
-            Box(wash,x,.78f,.44f,.288f,.54f,.29f);
-            Box(wash,x,3.22f,.44f,.35f,.21f,.35f);
-            Beam(wood,new V(x,2.52f,.44f),new V(1.4f+(x-1.4f)*.52f,3.31f,.44f),.124f);
-        }
-        for(int i=0;i<10;i++)Box(wood,-.14f+i*.34f,3.26f,.411f,.26f,.12f,.215f);
-        foreach(float y in new[]{2.869f,3.23f})Box(metal,1.4f,y,1.23f,.34f,.068f,.34f);
-        foreach(float x in new[]{1.27f,1.53f})foreach(float z in new[]{1.1f,1.36f})Box(metal,x,3.04f,z,.024f,.35f,.024f);
-    }
-
-    void House()
-    {
-        Group("House");root.position=V.forward*3;
-        Box(wall,0,3.4f,4.5f,13,6.8f,9);
-        Box(wall,-3.55f,3.4f,0,5.9f,6.8f,2.6f);
-        Hit(0,3.4f,4.5f,13,6.8f,9);
-        Hit(-3.55f,3.4f,0,5.9f,6.8f,2.6f);
-        Gable(-3.55f,-1.31f,6.8f,5.9f,3.42f,10.31f);
-        Gable(2.95f,0,6.8f,7.1f,2.48f,9);
-        Box(wood,4.64f,8.7f,5,1,3.8f,1);
-        Box(roof,4.64f,10.61f,5,1.26f,.18f,1.26f);
-        for(int i=0;i<40;i++){
-            float y=i*.17f;
-            Box(wood,-3.55f,y,-1.315f,5.9f,.018f,.032f);
-            Box(wood,2.95f,y,-.016f,7.1f,.018f,.032f);
-        }
-        foreach(float y in new[]{.34f,3.68f,6.71f}){
-            Box(wood,0,y,4.5f,13.23f,.19f,9.23f);
-            Box(wood,-3.55f,y,-.66f,6.08f,.19f,1.54f);
-        }
-        foreach(float x in new[]{-6.42f,-.69f,6.42f}) Box(trim,x,3.44f,x<0?-1.36f:-.08f,.2f,6.76f,.18f);
-        foreach(float y in new[]{2.04f,5.15f}){
-            Window(-4.84f,y,-1.38f);Window(-2.26f,y,-1.38f);
-            Window(4.88f,y,-.07f);
-            if(y>3)Window(1.36f,y,-.07f);
-            foreach(int side in new[]{-1,1})foreach(float z in new[]{1.8f,4.5f,7.2f}){
-                Box(trim,6.53f*side,y,z,.14f,2,1.47f);
-                Box(black,6.63f*side,y,z,.09f,1.79f,1.26f);
-                Box(wood,6.7f*side,y,z,.07f,1.8f,.07f);
-            }
-        }
-        Window(-3.55f,8.03f,-1.4f,true,1,1.28f);
-        Window(2.95f,7.72f,-.08f,false,.78f,.85f);
-        Group("Porch");root.position=V.forward*3;
-        Box(trim,1.36f,1.85f,-.11f,1.94f,2.82f,.2f);
-        Box(wood,1.26f,1.84f,-.23f,1.32f,2.61f,.09f);
-        Box(black,2.11f,1.96f,-.24f,.26f,2.24f,.1f);
-        foreach(float x in new[]{.99f,1.53f}) foreach(float y in new[]{1.25f,2.42f})Box(wall,x,y,-.29f,.44f,.93f,.05f);
-        Box(trim,.73f,1.6f,-.36f,.08f,.27f,.08f);
-        Box(wood,1.4f,.26f,-1.38f,3.62f,.52f,2.76f);
-        Hit(1.4f,.26f,-1.38f,3.62f,.52f,2.76f);
-        for(int i=0;i<3;i++){
-            float h=.13f*(3-i),z=-2.94f-i*.36f;
-            Box(wood,1.4f,h/2,z,2.46f,h,.36f);Hit(1.4f,h/2,z,2.46f,h,.36f);
-        }
-        foreach(float x in new[]{-.19f,2.99f}){
-            Box(trim,x,1.96f,-2.56f,.2f,3.1f,.2f);
-            Box(wood,x,1.51f,-1.42f,.16f,.14f,2.58f);
-            for(int n=1;n<10;n++) Box(wood,x,1,-n*.24f,.068f,.98f,.068f);
-            Hit(x,1.1f,-1.42f,.2f,2.2f,2.58f);
-        }
-        Part(roof,cube,new V(1.4f,3.55f,-1.4f),new V(4,.21f,3.38f),Q.Euler(-9,0,0));
-        Box(warm,1.4f,3.04f,-1.77f,.19f,.28f,.19f);
     }
 
     void Trees(float x,float z,float h,bool fir)
@@ -538,11 +460,11 @@ public partial class ArrivalBuilder
         var fill=Lamp(null,"Sky bounce",V.up*18,LightType.Directional,new Color(.58f,.73f,.97f),2.25f);
         fill.transform.rotation=Q.Euler(41,22,0);
         Lamp(null,"Cool haze through the birches",new V(-8.5f,3.15f,-5.65f),LightType.Point,new Color(.4f,.67f,1),17,8);
-        Lamp(null,"Reflected sky",new V(-3.55f,4,-4.1f),LightType.Point,new Color(.58f,.77f,1f),38,11);
+        Lamp(null,"Reflected sky",new V(-3.55f,4,-4.1f),LightType.Point,new Color(.58f,.77f,1f),66,13);
         Lamp(null,"Swing rim",new V(5.4f,3.2f,-4.5f),LightType.Point,new Color(.54f,.71f,.94f),24,8);
         Lamp(null,"Gate spill",new V(2.52f,2.45f,-7.93f),LightType.Point,new Color(.63f,.78f,1),1.85f,4);
-        Lamp(null,"Porch light",new V(1.4f,2.82f,1.15f),LightType.Point,new Color(1,.57f,.32f),15,6);
-        Lamp(null,"Attic glow",new V(-3.55f,8,.64f),LightType.Point,new Color(1,.51f,.22f),2,3);
+        Lamp(null,"Porch light",new V(1.4f,3.038f,1.15f),LightType.Point,new Color(1,.57f,.32f),23,6);
+        Lamp(null,"Attic glow",new V(-3.55f,8,.64f),LightType.Point,new Color(1,.51f,.22f),5,3);
         string path=Dir+"Blockout/Night.asset";
         var profile=AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
         if(!profile){profile=ScriptableObject.CreateInstance<VolumeProfile>();AssetDatabase.CreateAsset(profile,path);}
@@ -624,7 +546,7 @@ public partial class ArrivalBuilder
         var rt=new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32);
         cam.targetTexture=rt;
         foreach(var l in walk.headlights)l.enabled=true;
-        foreach(float t in new[]{4f,13f,19.9f,23f,24f,25f,26f,27f,28f,29f,30f,31f,32f,33f,34f,35f}){
+        foreach(float t in new[]{4f,13f,19.9f,23f,24f,25f,26f,27f,28f,29f,30f,31f,32f,33f,34f,35f,36f,37f,38f,39f,40f,41f,42f}){
             shot.Invoke(walk,new object[]{t});
             if(t>23){
                 cam.transform.localRotation=Q.identity;
@@ -640,6 +562,13 @@ public partial class ArrivalBuilder
                 if(t==33){cam.transform.position=new V(1.4f,1.64f,-9.77f);cam.transform.LookAt(new V(1.4f,.05f,-15.4f));}
                 if(t==34){cam.transform.position=new V(4.95f,1.7f,-16);cam.transform.LookAt(new V(0,4,1));}
                 if(t==35){cam.transform.position=new V(1.4f,1.62f,-7.31f);cam.transform.LookAt(new V(1.4f,0,-4.8f));walk.torch.enabled=true;}
+                if(t==36){cam.transform.position=new V(1.04f,2.06f,.83f);cam.transform.LookAt(new V(1.37f,1.85f,2.9f));}
+                if(t==37){cam.transform.position=new V(-3.61f,1.64f,-.58f);cam.transform.LookAt(new V(-2.36f,2,1.7f));walk.torch.enabled=true;}
+                if(t==38){cam.transform.position=new V(-8.65f,1.72f,11.8f);cam.transform.LookAt(new V(-6.43f,3.1f,7));}
+                if(t==39){cam.transform.position=new V(-3.63f,1.68f,-7.25f);cam.transform.LookAt(new V(-.22f,4.45f,2));}
+                if(t==40){cam.transform.position=new V(-6.24f,5.88f,-1.95f);cam.transform.LookAt(new V(-3.55f,8.2f,1.7f));}
+                if(t==41){cam.transform.position=new V(2.62f,1.64f,-2.44f);cam.transform.LookAt(new V(1.38f,1.93f,1.86f));}
+                if(t==42){cam.transform.position=new V(5.8f,12.48f,-.29f);cam.transform.LookAt(new V(.42f,7.8f,5.6f));}
                 if(t==27){cam.transform.position=new V(1.4f,1.62f,-4.65f);cam.transform.LookAt(new V(1.4f,1.89f,2));}
             }
             var weather=Object.FindAnyObjectByType<ArrivalWeather>();

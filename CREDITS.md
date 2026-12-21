@@ -85,3 +85,11 @@ Room resonances, TV noise, rain, scraping, impacts, early reflections and stereo
 ## Arrival · Rain and thunder
 
 i_storm.ogg and i_thunder.ogg are the existing intro edits from the Godot project (audio/intro), sourced from the [Sonniss GDC 2026 bundle](https://sonniss.com/gameaudiogdc). The wet terrain blends the existing Forest Ground 04 and Gravelly Sand materials from Poly Haven.
+
+## Arrival · House on Lipovaya Street
+
+[Poly Haven](https://polyhaven.com/license) CC0 materials. The house builder uses the base colours and OpenGL normals, and repacks the occlusion and roughness maps into HDRP masks.
+
+- [Weathered Plank Siding](https://polyhaven.com/a/weathered_plank_siding) and [Weathered Peeling Timber](https://polyhaven.com/a/weathered_peeling_timber)
+- [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks)
+- [Roof Slates 02](https://polyhaven.com/a/roof_slates_02) and [Worn Brick Wall](https://polyhaven.com/a/worn_brick_wall)
