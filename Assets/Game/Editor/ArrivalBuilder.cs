@@ -546,7 +546,7 @@ public partial class ArrivalBuilder
         var rt=new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32);
         cam.targetTexture=rt;
         foreach(var l in walk.headlights)l.enabled=true;
-        foreach(float t in new[]{4f,13f,19.9f,23f,24f,25f,26f,27f,28f,29f,30f,31f,32f,33f,34f,35f,36f,37f,38f,39f,40f,41f,42f}){
+        foreach(float t in new[]{4f,13f,19.9f,23f,24f,25f,26f,27f,28f,29f,30f,31f,32f,33f,34f,35f,36f,37f,38f,39f,40f,41f,42f,43f,44f,45f,46f}){
             shot.Invoke(walk,new object[]{t});
             if(t>23){
                 cam.transform.localRotation=Q.identity;
@@ -569,6 +569,10 @@ public partial class ArrivalBuilder
                 if(t==40){cam.transform.position=new V(-6.24f,5.88f,-1.95f);cam.transform.LookAt(new V(-3.55f,8.2f,1.7f));}
                 if(t==41){cam.transform.position=new V(2.62f,1.64f,-2.44f);cam.transform.LookAt(new V(1.38f,1.93f,1.86f));}
                 if(t==42){cam.transform.position=new V(5.8f,12.48f,-.29f);cam.transform.LookAt(new V(.42f,7.8f,5.6f));}
+                if(t==43){cam.transform.position=new V(-3.35f,1.67f,-.28f);cam.transform.LookAt(new V(-4.93f,1.96f,1.6f));walk.torch.enabled=true;}
+                if(t==44){cam.transform.position=new V(.82f,1.83f,-.86f);cam.transform.LookAt(new V(.13f,2.83f,.45f));}
+                if(t==45){cam.transform.position=new V(3.78f,1.56f,-1.56f);cam.transform.LookAt(new V(3.66f,1.76f,2.61f));walk.torch.enabled=true;}
+                if(t==46){cam.transform.position=new V(.35f,1.61f,-1.76f);cam.transform.LookAt(new V(-.61f,1.51f,1.27f));}
                 if(t==27){cam.transform.position=new V(1.4f,1.62f,-4.65f);cam.transform.LookAt(new V(1.4f,1.89f,2));}
             }
             var weather=Object.FindAnyObjectByType<ArrivalWeather>();

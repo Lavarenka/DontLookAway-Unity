@@ -67,6 +67,36 @@ Shader "Arrival/Autumn shower"
                     opacity*=lerp(.16,1.25,wet);
                     p.xz+=v.corner*(.028+.092*phase);
                 }
+                else if(kind>2.5)
+                {
+                    bool outlet=kind==4 || kind==6;
+                    bool splash=kind>4.5;
+                    // Integrate a free fall from a fixed source. Short bursts
+                    // leave gaps in the flow; the splash reuses its drop's seed.
+                    float duration=sqrt(max(.01,p.y-.021)*.20387);
+                    float cycle=duration*(1.04+f*.47);
+                    float age=frac(t/cycle+f*13.72)*cycle;
+                    float fallTime=splash?duration:min(age,duration);
+                    float burst=f*6.283+floor(t/cycle+f*13.72)*1.7;
+                    float2 drift=outlet?float2(.029*sin(burst),-.91):float2(.082*_Squall.y+.045*sin(burst),-.055);
+                    p.xz+=drift*fallTime;
+                    p.y-=4.905*fallTime*fallTime;
+                    float d=distance(cam,p);
+                    opacity=(1-smoothstep(7,14,d))*smoothstep(.23,1,d);
+                    opacity*=.76+.24*sin(3.2*t+v.seed.x);
+                    if(splash){
+                        phase=saturate((age-duration)/.105);
+                        opacity*=step(duration,age)*(1-phase);
+                        p.xz+=v.corner*(.017+.061*phase);
+                        p.y=.026;
+                    }else{
+                        float3 velocity=float3(drift.x,-9.81*fallTime-.24,drift.y);
+                        float3 side=normalize(cross(velocity,cam-p));
+                        float streak=min(p.y-.01,.014+.013*length(velocity));
+                        opacity*=1-step(duration,age);
+                        p+=normalize(velocity)*v.corner.y*streak+side*v.corner.x*(.0042+.004*f+.00074*d);
+                    }
+                }
                 else
                 {
                     float s=sin(_Fork), c=cos(_Fork);
@@ -85,7 +115,11 @@ Shader "Arrival/Autumn shower"
                     a*=saturate(1-abs(i.uv.x))*saturate(1-abs(i.uv.y))*(.105+.24*i.data.w);
                 else if(i.data.z<1.5)
                     a*=(1-i.data.y)*(.6*exp(-80*abs(dot(i.uv,i.uv)-.53))+.4*saturate(1-6*length(i.uv)-i.data.y*2));
-                else return float4(3,4,6,a);
+                else if(i.data.z<2.5) return float4(3,4,6,a);
+                else if(i.data.z<4.5)
+                    a*=.79*saturate(1-abs(i.uv.x))*saturate(1-i.uv.y*i.uv.y);
+                else
+                    a*=.59*exp(-16*abs(dot(i.uv,i.uv)-.54));
                 return float4(float3(.42,.57,.73)*(.66+_Squall.z*1.35),a);
             }
             ENDHLSL

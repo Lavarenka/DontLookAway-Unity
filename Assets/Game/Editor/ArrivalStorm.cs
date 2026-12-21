@@ -181,6 +181,30 @@ public partial class ArrivalBuilder
             }
         }
         Bolt(new V(-20,42,31),31,.078f,true);
+        // Local sources, shared rain pass. The seed is the actual lip of
+        // the gutter or pipe, not a position relative to the player.
+        void Leak(float x,float y,float z,int count,bool outlet=false){
+            for(int i=0;i<count;i++){
+                V p=new V(x+Rand(-.024f,.024f),y,z+Rand(-.012f,.012f));
+                Quad(p,p,p,p,outlet?4:3);
+                if(i%2==0){
+                    var drop=style[style.Count-1];
+                    Quad(p,p,p,p,outlet?6:5);
+                    for(int j=style.Count-4;j<style.Count;j++)style[j]=new Vector2(style[j].x,drop.y);
+                }
+            }
+        }
+        foreach(int side in new[]{-1,1}){
+            float eave=1.4f+side*2.055f;
+            Leak(eave,3.333f,-.08f,15);
+            Leak(eave,3.313f,1.18f,8);
+            Leak(eave,3.319f,2.23f,5);
+            Leak(side*6.99f,side<0?6.1f:6.34f,side<0?1.31f:2.59f,12);
+            Leak(side*6.99f,side<0?6.1f:6.34f,8.56f,9);
+        }
+        Leak(-6.32f,.274f,1.161f,13,true);
+        Leak(-.81f,.274f,1.161f,16,true);
+        Leak(6.29f,.274f,2.471f,13,true);
         var mesh=new Mesh{name="October rain"};
         mesh.SetVertices(verts);mesh.SetUVs(0,uv);mesh.SetUVs(1,style);mesh.SetTriangles(indices,0);
         mesh.bounds=new Bounds(new V(0,12,-12),new V(125,100,198));

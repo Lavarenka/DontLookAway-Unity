@@ -149,6 +149,7 @@ public partial class ArrivalBuilder
         HDMaterial.ValidateMaterial(bronze);
         textureScale[bronze]=.38f;
         Glazing();
+        PrepareAging();
         Group("House");
         Hit(0,3.4f,7.5f,13,6.8f,9);
         Hit(-3.55f,3.4f,3,5.9f,6.8f,2.6f);
@@ -172,6 +173,7 @@ public partial class ArrivalBuilder
         Drain(-6.32f,1.46f,-1);Drain(6.29f,2.77f,1);
         Drain(-.81f,1.46f,1);
         Entrance();
+        AgeHouse();
         R.state=state;
     }
 
@@ -182,7 +184,17 @@ public partial class ArrivalBuilder
         root.SetPositionAndRotation(new V(x,0,z),Q.Euler(0,yaw,0));
         void Boards(float a,float b,float low,float high){
             if(b-a<.005f||high-low<.005f)return;
-            Box(siding,(a+b)/2,(low+high)/2,.081f,b-a,high-low,.162f);
+            // Keep the backing recessed where a course of siding has split.
+            bool broken=yaw==0 && low<1 && (entry?a>-.7f&&b<2:Abs(a+b)<.01f);
+            if(broken){
+                float seam=entry?1.36f:2.21f;
+                float x=(a+b)*.5f;
+                Box(siding,x,(low+seam)*.5f,.081f,b-a,seam-low,.162f);
+                Box(siding,x,(high+seam+.17f)*.5f,.081f,b-a,high-seam-.17f,.162f);
+                Box(black,x,seam+.085f,.119f,b-a,.17f,.035f);
+                foreach(int s in new[]{-1,1})
+                    Splinter(siding,new V(x,seam+.085f,.013f),b-a,.165f,.028f,0,s,entry?.26f:-.105f,entry?.16f:.249f);
+            }else Box(siding,(a+b)/2,(low+high)/2,.081f,b-a,high-low,.162f);
             for(float y=.51f;y<high-.01f;y+=.17f)
                 if(y>low)Box(siding,(a+b)/2,y,0,b-a,.016f,.025f);
         }
@@ -195,11 +207,17 @@ public partial class ArrivalBuilder
                 if(!door){
                     Boards(mid-half,mid+half,low,y-.91f);
                     Sash(mid,y,0,false,yaw==0);
+                    Stain(mid,y-.973f,2.33f,.68f+.08f*Cos(mid*3));
+                    Stain(mid,y+1.47f,2.52f,.42f);
                 }
                 Boards(mid-half,mid+half,door?3.16f:y+.91f,high);
                 prev=mid+half;
             }
             Boards(prev,w/2,low,high);
+        }
+        for(float column=-w*.5f+.31f;column<w*.5f;column+=1.72f){
+            if(!entry||column>.18f)Stain(column,.621f,2.41f,.57f+.15f*Cos(7*column),true);
+            Stain(column,6.655f,2.97f,.55f+.14f*Sin(6*column));
         }
         foreach(float y in new[]{.58f,3.64f,6.7f}){
             float len=entry&&y<1?w-2.97f:w;
@@ -272,7 +290,12 @@ public partial class ArrivalBuilder
             // Only the far bay was nailed shut.
             for(int k=0;k<3;k++){
                 float cy=y-.58f+.46f*k,angle=k==1?13:-7;
-                Box(deck,x,cy,z-.214f,1.72f,.162f,.049f,angle);
+                if(k==1){
+                    foreach(int s in new[]{-1,1}){
+                        float rot=s>0?angle:angle-6;
+                        Splinter(deck,new V(x,cy+(s<0?-.081f:0),z-.215f),1.72f,.161f,.05f,rot,s,.06f,.31f);
+                    }
+                }else Box(deck,x,cy,z-.214f,1.72f,.162f,.049f,angle);
                 foreach(int s in new[]{-1,1})
                     Box(zinc,x+s*.698f,cy+s*.698f*Tan(angle*Deg2Rad),z-.243f,.027f,.027f,.012f);
             }
