@@ -11,7 +11,7 @@ using V = UnityEngine.Vector3;
 using Q = UnityEngine.Quaternion;
 using R = UnityEngine.Random;
 
-public class ArrivalBuilder
+public partial class ArrivalBuilder
 {
     const string Dir = "Assets/Game/";
     const string ScenePath = Dir + "Arrival.unity";
@@ -114,24 +114,24 @@ public class ArrivalBuilder
     readonly Dictionary<Material,float> textureScale=new();
     readonly Dictionary<string,Mesh> grove=new();
 
-    void Surface(Material m,string diffuse,float meters,string normal=null,bool branches=false)
+    void Surface(Material m,string diffuse,float meters,string normal=null,bool branches=false,string folder=Art)
     {
-        var tex=AssetDatabase.LoadAssetAtPath<Texture2D>(Art+diffuse);
+        var tex=AssetDatabase.LoadAssetAtPath<Texture2D>(folder+diffuse);
         if(!tex)throw new FileNotFoundException(diffuse);
         m.SetTexture("_BaseColorMap",tex);
         if(normal!=null){
-            var ti=(TextureImporter)AssetImporter.GetAtPath(Art+normal);
+            var ti=(TextureImporter)AssetImporter.GetAtPath(folder+normal);
             if(ti.textureType!=TextureImporterType.NormalMap){
                 ti.textureType=TextureImporterType.NormalMap;
                 ti.SaveAndReimport();
             }
-            m.SetTexture("_NormalMap",AssetDatabase.LoadAssetAtPath<Texture2D>(Art+normal));
+            m.SetTexture("_NormalMap",AssetDatabase.LoadAssetAtPath<Texture2D>(folder+normal));
             m.SetFloat("_NormalScale",.68f);
         }
         if(branches){
             m.SetFloat("_AlphaCutoffEnable",1);
-            m.SetFloat("_AlphaCutoff",.54f);
-            var import=(TextureImporter)AssetImporter.GetAtPath(Art+diffuse);
+            m.SetFloat("_AlphaCutoff",.41f);
+            var import=(TextureImporter)AssetImporter.GetAtPath(folder+diffuse);
             if(import.mipMapsPreserveCoverage||!import.alphaIsTransparency){
                 import.mipMapsPreserveCoverage=false;
                 import.alphaTestReferenceValue=.54f;
@@ -173,7 +173,8 @@ public class ArrivalBuilder
         Surface(wood,"wood_table_worn-Diffuse.jpg",1.55f,"wood_table_worn-nor_gl.jpg");
         Surface(bark,"pine_tree_01_bark_diff_1k.jpg",2);
         Surface(sprig,"fir_sapling_medium_twigs_rgba_1k.png",0,null,true);
-        Surface(twig,"pine_tree_01_twig_rgba_1k.png",0,null,true);
+        // Both simplified crowns are mapped to the fir atlas in the source project.
+        Surface(twig,"fir_sapling_medium_twigs_rgba_1k.png",0,null,true);
         foreach(string key in new[]{"fir","fir_crown","pine","pine_crown"}){
             var asset=AssetDatabase.LoadAssetAtPath<GameObject>(Art+key+".obj");
             grove[key]=asset.GetComponentInChildren<MeshFilter>().sharedMesh;
@@ -197,7 +198,7 @@ public class ArrivalBuilder
             renderers.Add(r);
         }
         var lod=tree.gameObject.AddComponent<LODGroup>();
-        lod.SetLODs(new[]{new LOD(.094f,renderers.ToArray())});
+        lod.SetLODs(new[]{new LOD(.125f,renderers.ToArray())});
         lod.RecalculateBounds();
     }
     void Yard()
@@ -374,20 +375,7 @@ public class ArrivalBuilder
     void Trees(float x,float z,float h,bool fir)
     {
         if(fir){Conifer(x,z,h);if(Abs(x)<11&&z>-9&&z<17)Hit(x,2,z,.55f,4,.55f);return;}
-        V b=new V(x,0,z);
-        V top=b+new V(Rand(-.85f,.85f),h,Rand(-.6f,.6f));
-        Beam(bark,b,top,h*.019f);
-        {
-            for(int i=0;i<11;i++){
-                float a=i*2.4f;
-                V v=new V(Cos(a),0,Sin(a));
-                V from=V.Lerp(b,top,Rand(.23f,.84f));
-                V elbow=from+(v*.14f+V.up*.08f)*h;
-                V end=elbow+(v*.09f+V.up*Rand(.09f,.27f))*h;
-                Beam(bark,from,elbow,.105f);Beam(bark,elbow,end,.064f);
-                Beam(bark,elbow,elbow+(V.up*.13f+V.Cross(v,V.up)*.09f)*h,.043f);
-            }
-        }
+        Snag(new V(x,0,z),h,Abs(x)<11&&z>-10&&z<17);
         if(Abs(x)<11&&z>-9&&z<14) Hit(x,2,z,.4f,4,.4f);
     }
     void Grounds()
@@ -397,11 +385,11 @@ public class ArrivalBuilder
         Box(road,1.4f,0,-48,5.7f,.02f,70);
         Box(road,0,0,-15,150,.025f,5.5f);
         Box(road,1.4f,0,-8,2.22f,.02f,15);
-        var wet=Paint("Wet","272b2b",.82f);
+        var wet=Paint("Wet","383c3c",.89f);
         for(int i=0;i<90;i++){
             float z=Rand(-69,-4);
-            float x=1.4f+(i%2==0?1:-1)*Rand(.54f,.87f);
-            Part(wet,round,new V(x,.014f,z),new V(Rand(.21f,.5f),.003f,Rand(.61f,2.6f)),Q.identity);
+            float x=1.4f+(i%2==0?1:-1)*Rand(.71f,.79f);
+            Part(wet,round,new V(x,.014f,z),new V(Rand(.18f,.33f),.003f,Rand(1.85f,4.62f)),Q.identity);
         }
         for(int i=0;i<6;i++){
             float z=-11-i*13;
@@ -434,13 +422,13 @@ public class ArrivalBuilder
         Fence(new V(-11,0,17),new V(11,0,17));
         foreach(float x in new[]{.4f,2.4f}) Box(trim,x,.98f,-9,.24f,1.96f,.24f);
         Group("Forest");
-        for(int i=0;i<285;i++){
+        for(int i=0;i<215;i++){
             float x=Rand(-49,49),z=Rand(-80,48);
             if((Abs(x)<12&&z<19&&z>-11)||Abs(x-1.4f)<4||Abs(z+15)<3.5f)continue;
             Trees(x,z,Rand(7,19),i%4!=0);
         }
         for(int i=0;i<45;i++)Trees((i%2==0?-1:1)*Rand(12,17),Rand(-10,20),Rand(8,17),i%3!=0);
-        Trees(-7.8f,-4,10,false);Trees(8,-3,12,false);Trees(-9,8,12,true);Trees(9,9,10,true);
+        Trees(-7.8f,-4,10,false);Trees(8.67f,-3,12,false);Trees(-10.35f,8,14,true);Trees(10.39f,9,15,true);
         for(int j=0;j<62;j++){
             float x=Rand(-39,39);
             Trees(x,Rand(19,37),Rand(9,23),true);
@@ -552,14 +540,15 @@ public class ArrivalBuilder
     void Lighting()
     {
         Group("Sky");
-        Part(Paint("Moon","e2efff",glow:2.4f),ball,new V(14,34,29),V.one*3.55f,Q.identity);
+        Part(Paint("Moon","e2efff",glow:2.4f),ball,new V(14,32,29),V.one*2.87f,Q.identity);
         Group(null);
         var sun=Lamp(null,"Moonlight",V.up*20,LightType.Directional,new Color(.56f,.72f,1),1.8f);
         sun.transform.rotation=Q.Euler(29,202,0);sun.shadows=LightShadows.Soft;
-        var fill=Lamp(null,"Sky bounce",V.up*18,LightType.Directional,new Color(.61f,.76f,1),2.35f);
+        var fill=Lamp(null,"Sky bounce",V.up*18,LightType.Directional,new Color(.58f,.73f,.97f),2.25f);
         fill.transform.rotation=Q.Euler(41,22,0);
-        Lamp(null,"Reflected sky",new V(-3.55f,4,-4.1f),LightType.Point,new Color(.52f,.7f,1f),23,10);
-        Lamp(null,"Swing rim",new V(5.4f,3.2f,-4.5f),LightType.Point,new Color(.54f,.71f,.94f),17,7);
+        Lamp(null,"Cool haze through the birches",new V(-8.5f,3.15f,-5.65f),LightType.Point,new Color(.4f,.67f,1),17,8);
+        Lamp(null,"Reflected sky",new V(-3.55f,4,-4.1f),LightType.Point,new Color(.58f,.77f,1f),38,11);
+        Lamp(null,"Swing rim",new V(5.4f,3.2f,-4.5f),LightType.Point,new Color(.54f,.71f,.94f),24,8);
         Lamp(null,"Gate spill",new V(2.52f,2.45f,-7.93f),LightType.Point,new Color(.63f,.78f,1),1.85f,4);
         Lamp(null,"Porch light",new V(1.4f,2.82f,1.15f),LightType.Point,new Color(1,.57f,.32f),15,6);
         Lamp(null,"Attic glow",new V(-3.55f,8,.64f),LightType.Point,new Color(1,.51f,.22f),2,3);
@@ -570,14 +559,20 @@ public class ArrivalBuilder
             if(!profile.TryGet(out T component)){component=profile.Add<T>();AssetDatabase.AddObjectToAsset(component,profile);}
             EditorUtility.SetDirty(component);return component;
         }
-        FX<VisualEnvironment>().skyType.Override((int)SkyType.Gradient);
-        var sky=FX<GradientSky>();sky.top.Override(new Color(.019f,.037f,.081f));
-        sky.middle.Override(new Color(.135f,.207f,.29f));sky.bottom.Override(new Color(.009f,.012f,.017f));sky.gradientDiffusion.Override(3);
+        FX<VisualEnvironment>().skyType.Override((int)SkyType.HDRI);
+        var sky=FX<HDRISky>();
+        var cloud=AssetDatabase.LoadAssetAtPath<Cubemap>(ForestArt+"October.exr");
+        if(!cloud)throw new System.Exception("Cloud panorama is missing");
+        sky.hdriSky.Override(cloud);
+        sky.skyIntensityMode.Override(SkyIntensityMode.Multiplier);
+        sky.multiplier.Override(.72f);
+        sky.exposure.Override(0);
+        sky.rotation.Override(73);
         var exposure=FX<Exposure>();exposure.mode.Override(ExposureMode.Fixed);exposure.fixedExposure.Override(-.74f);
         var fog=FX<Fog>();fog.enabled.Override(true);fog.enableVolumetricFog.Override(true);
-        fog.meanFreePath.Override(35);fog.maximumHeight.Override(8);fog.depthExtent.Override(65);
+        fog.meanFreePath.Override(22);fog.maximumHeight.Override(9);fog.depthExtent.Override(65);
         fog.albedo.Override(new Color(.5f,.61f,.78f));
-        FX<Bloom>().intensity.Override(.19f);
+        FX<Bloom>().intensity.Override(.25f);
         FX<Vignette>().intensity.Override(.34f);
         EditorUtility.SetDirty(profile);
         var v=Node("October night").gameObject.AddComponent<Volume>();v.isGlobal=true;v.priority=99;v.sharedProfile=profile;
@@ -605,13 +600,15 @@ public class ArrivalBuilder
         var cam=Node("Eyes",player).gameObject.AddComponent<Camera>();
         cam.transform.localPosition=V.up*1.62f;cam.transform.localRotation=Q.Euler(-21,0,0);
         cam.tag="MainCamera";cam.fieldOfView=68;cam.nearClipPlane=.035f;cam.farClipPlane=220;
-        cam.gameObject.AddComponent<HDAdditionalCameraData>().clearColorMode=HDAdditionalCameraData.ClearColorMode.Sky;
+        var hdrp=cam.gameObject.AddComponent<HDAdditionalCameraData>();
+        hdrp.clearColorMode=HDAdditionalCameraData.ClearColorMode.Sky;
+        hdrp.antialiasing=HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing;
         cam.gameObject.AddComponent<AudioListener>();
         walk.eyes=cam;
         walk.torch=Lamp(cam.transform,"Flashlight",new V(.1f,-.08f,.14f),LightType.Spot,new Color(1,.92f,.78f),64,15);
         walk.torch.GetComponent<HDAdditionalLightData>().volumetricDimmer=.18f;
         walk.torch.spotAngle=48;walk.torch.innerSpotAngle=19;walk.torch.enabled=false;
-        Props(walk);Lighting();
+        Props(walk);Woodland();Lighting();
         walk.drive=Recording("i_engine.ogg");walk.open=Recording("lock_turn.wav");
         walk.shut=Recording("i_door.ogg");walk.gateShut=Recording("door.wav");
         walk.hinge=Recording("creak.wav");walk.latch=Recording("lock_click.wav");
@@ -634,7 +631,7 @@ public class ArrivalBuilder
         var rt=new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32);
         cam.targetTexture=rt;
         foreach(var l in walk.headlights)l.enabled=true;
-        foreach(float t in new[]{4f,13f,19.9f,23f,24f,25f,26f,27f,28f,29f}){
+        foreach(float t in new[]{4f,13f,19.9f,23f,24f,25f,26f,27f,28f,29f,30f,31f}){
             shot.Invoke(walk,new object[]{t});
             if(t>23){
                 cam.transform.localRotation=Q.identity;
@@ -643,6 +640,8 @@ public class ArrivalBuilder
                 if(t==26){cam.transform.position=new V(4.95f,1.7f,-16);cam.transform.LookAt(new V(0,3.8f,1));}
                 if(t==28){cam.transform.position=new V(-5.51f,1.6f,-5.4f);cam.transform.LookAt(new V(-8.5f,1.52f,1));walk.torch.enabled=true;}
                 if(t==29){cam.transform.position=new V(5,1.6f,13.7f);cam.transform.LookAt(new V(-3,.86f,14.55f));}
+                if(t==30){walk.torch.enabled=false;cam.transform.position=new V(-2,1.62f,-4.85f);cam.transform.LookAt(new V(-7.72f,1.41f,-5.18f));}
+                if(t==31){cam.transform.position=new V(7.58f,1.55f,10.5f);cam.transform.LookAt(new V(9,1.25f,15));}
                 if(t==27){cam.transform.position=new V(1.4f,1.62f,-4.65f);cam.transform.LookAt(new V(1.4f,1.89f,2));}
             }
             for(int n=0;n<5;n++)cam.Render();

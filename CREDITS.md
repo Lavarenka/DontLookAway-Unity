@@ -73,3 +73,11 @@ Room resonances, TV noise, rain, scraping, impacts, early reflections and stereo
 
 - Poly Haven, CC0. [Forest Ground 04](https://polyhaven.com/a/forest_ground_04), [Gravelly Sand](https://polyhaven.com/a/gravelly_sand), rustic stone wall 02, rusty metal 03, worn table wood and peeling paint. The pine and fir meshes and textures were adapted from the Godot project forest assets (Pine Tree 01 and Fir Sapling Medium). Meshes converted to OBJ.
 - Existing project recordings from the Godot audio and audio/intro folders. Engine, car door and wind are the intro edits from [Sonniss GDC 2026](https://sonniss.com/gameaudiogdc). Heavy door creaking 05 by rambler52, Freesound, CC0. Door, lock clicks and four step clips reused from the project library. See the Godot project's CREDITS.txt for the original audio notes.
+
+## Arrival · Forest
+
+[Poly Haven](https://polyhaven.com/license) (CC0). Adapted the following models to OBJ, selected mesh variants, packed opacity in the diffuse maps and set up HDRP materials.
+
+- [Fern 02](https://polyhaven.com/a/fern_02), [Shrub 02](https://polyhaven.com/a/shrub_02), [Grass Medium 01](https://polyhaven.com/a/grass_medium_01), [Nettle Plant](https://polyhaven.com/a/nettle_plant)
+- [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01), [Tree Stump 01](https://polyhaven.com/a/tree_stump_01), [Dead Tree Trunk 02](https://polyhaven.com/a/dead_tree_trunk_02)
+- [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), adapted for the night sky.
