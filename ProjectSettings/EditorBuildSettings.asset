@@ -14,4 +14,7 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Apartment/NightRoom.unity
     guid: dbf15004fef12ea4b9b68327e3df5a00
+  - enabled: 1
+    path: Assets/Game/Interior/HouseStudy.unity
+    guid: 53874676bc2e52b41adc3ab16ad624e7
   m_configObjects: {}

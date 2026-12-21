@@ -176,7 +176,37 @@ public partial class ArrivalBuilder
         Drain(-.81f,1.46f,1);
         Entrance();
         AgeHouse();
+        RearWing();
         R.state=state;
+    }
+
+    // The original porch stays on the path at x=1.26. The ground floor
+    // extends to z=33.48. The gallery and both bedrooms fit across the rear.
+    void RearWing()
+    {
+        Group("RearWing");
+        Hit(0,3.4f,23,22,6.8f,22);
+        Box(brick,0,.23f,23,22.14f,.64f,22.14f);
+        Box(black,0,3.68f,23,21.31f,6.32f,21.31f);
+        // Reuse recessed window bays, their rain masks and aged timber meshes.
+        void Bay(string source,string name,float x,float z,float yaw,float scale){
+            var section=Object.Instantiate(GameObject.Find(source),root);
+            section.name=name;
+            section.transform.SetPositionAndRotation(new V(x,0,z),Q.Euler(0,yaw,0));
+            section.transform.localScale=new V(scale,1,1);
+        }
+        GameObject.Find("VillaBack").SetActive(false);
+        foreach(int s in new[]{-1,1}){
+            Bay("VillaBay","Return "+s,s*8.75f,12,0,4.5f/5.9f);
+            Bay("VillaWest","Rear "+s,s*5.5f,34,180,11/10.3f);
+            foreach(float z in new[]{17.5f,28.5f})
+                Bay("VillaWest","Side "+s+" "+z,s*11,z,-90*s,11/10.3f);
+            Pitch(s*5.5f,12,34,6.8f,5.5f,4.02f,false);
+            Drain(s*10.81f,11.74f,s);
+            Box(ivory,s*11.043f,3.72f,23,.13f,6.2f,.18f);
+            Stack(s*6.84f,s<0?18.4f:28.9f,11.12f);
+        }
+        Box(moss,0,3.72f,34.04f,.21f,6.21f,.112f);
     }
 
     // Local -Z points outside on every wall. Keep a real recess behind each sash.

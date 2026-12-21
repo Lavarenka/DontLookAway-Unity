@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(CharacterController))]
 public sealed class ArrivalWalk : MonoBehaviour
@@ -72,8 +73,42 @@ public sealed class ArrivalWalk : MonoBehaviour
     {
         sound.PlayOneShot(steps[nextStep++%steps.Length],.55f);
     }
+    public const string Interior="Assets/Game/Interior/HouseStudy.unity";
+    float entering;
+    AsyncOperation loading;
+    public bool AtFrontDoor(){
+        var p=transform.position;
+        return p.z>1.12f && p.z<2.82f && Mathf.Abs(p.x-1.26f)<.92f &&
+            Mathf.Abs(p.y-.52f)<.19f && transform.forward.z>.38f;
+    }
+    void OnGUI(){
+        if(playing)return;
+        if(entering>0){
+            GUI.color=new Color(0,0,0,Ease(entering,0,.5f));
+            GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);
+            GUI.color=Color.white;
+        }else if(AtFrontDoor()){
+            var style=new GUIStyle(GUI.skin.box){fontSize=20,alignment=TextAnchor.MiddleCenter};
+            GUI.Box(new Rect(Screen.width*.5f-129,Screen.height*.62f,258,48),"E — войти в дом",style);
+        }
+    }
+    bool TryEnter(){
+        if(playing||entering>0||!AtFrontDoor())return false;
+        if(!Application.CanStreamedLevelBeLoaded(Interior)){
+            Debug.LogError("HouseStudy is missing from the active build profile.");
+            return false;
+        }
+        entering=.001f;sound.PlayOneShot(latch,.7f);
+        return true;
+    }
     void Update()
     {
+        if(entering>0){
+            entering+=Time.deltaTime;
+            air.volume=.24f*(1-Ease(entering,0,.45f));
+            if(entering>=.54f&&loading==null)loading=SceneManager.LoadSceneAsync(Interior,LoadSceneMode.Single);
+            return;
+        }
         if (Input.GetKeyDown(KeyCode.Escape)) Cursor.lockState = CursorLockMode.None;
         if (Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLockMode.Locked;
         if (Cursor.lockState != CursorLockMode.Locked) return;
@@ -99,6 +134,7 @@ public sealed class ArrivalWalk : MonoBehaviour
         pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * 2, -80, 80);
         eyes.transform.localRotation = Quaternion.Euler(pitch, 0, 0);
         if (Input.GetKeyDown(KeyCode.F)) torch.enabled = !torch.enabled;
+        if(Input.GetKeyDown(KeyCode.E)&&TryEnter())return;
         Vector3 move = transform.right * Input.GetAxisRaw("Horizontal") + transform.forward * Input.GetAxisRaw("Vertical");
         var last=transform.position;
         body.SimpleMove(Vector3.ClampMagnitude(move, 1) * (Input.GetKey(KeyCode.LeftShift) ? 4 : 2.2f));

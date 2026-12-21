@@ -272,13 +272,13 @@ public partial class ArrivalBuilder
         Group("Garden");
         for(int i=0;i<3;i++){
             float x=-5.2f+i*3.3f;
-            Box(ground,x,.13f,14.68f,2.72f,.25f,1.48f);
+            Box(ground,x,.13f,36.68f,2.72f,.25f,1.48f);
             foreach(float sign in new[]{-1,1}){
-                Box(wood,x+sign*1.4f,.18f,14.68f,.08f,.32f,1.64f);
-                Box(wood,x,.18f,14.68f+sign*.78f,2.84f,.32f,.08f);
+                Box(wood,x+sign*1.4f,.18f,36.68f,.08f,.32f,1.64f);
+                Box(wood,x,.18f,36.68f+sign*.78f,2.84f,.32f,.08f);
             }
             for(int j=0;j<22;j++){
-                float xx=x+Rand(-1.3f,1.3f),zz=14.68f+Rand(-.66f,.66f);
+                float xx=x+Rand(-1.3f,1.3f),zz=36.68f+Rand(-.66f,.66f);
                 for(int s=0;s<4;s++)Beam(pine,new V(xx,.21f,zz),new V(xx+Rand(-.18f,.18f),Rand(.32f,.75f),zz+Rand(-.14f,.14f)),.033f);
             }
         }
@@ -287,6 +287,7 @@ public partial class ArrivalBuilder
         for(int i=0;i<96;i++){
             float x=Rand(-10,10),z=Rand(-8,16);
             if(Abs(x-1.4f)<1.43f|| (z>0&&Abs(x)<7))continue;
+            if(z>=12)z+=22;
             float r=Rand(.07f,.29f);
             Part(stone,ball,new V(x,0,z),new V(r*1.33f,r*.84f,r),R.rotation);
         }
@@ -295,6 +296,10 @@ public partial class ArrivalBuilder
 
     void Trees(float x,float z,float h,bool fir)
     {
+        if(z>=10&&z<41&&Abs(x)<16){
+            if(z>=18&&Abs(x)<12)z=41+(z-18)*.77f;
+            else x=(x<0?-1:1)*(16+Abs(x)*.29f);
+        }
         if(fir){Conifer(x,z,h);if(Abs(x)<11&&z>-9&&z<17)Hit(x,2,z,.55f,4,.55f);return;}
         Snag(new V(x,0,z),h,Abs(x)<11&&z>-10&&z<17);
         if(Abs(x)<11&&z>-9&&z<14) Hit(x,2,z,.4f,4,.4f);
@@ -332,8 +337,16 @@ public partial class ArrivalBuilder
         }
         Fence(new V(-11,0,-9),new V(.4f,0,-9));
         Fence(new V(2.4f,0,-9),new V(11,0,-9));
-        foreach(float x in new[]{-11,11})Fence(new V(x,0,-9),new V(x,0,17));
-        Fence(new V(-11,0,17),new V(11,0,17));
+        var layoutSeed=R.state;
+        foreach(float side in new[]{-1,1}){
+            Fence(new V(side*11,0,-9),new V(side*11,0,9));
+            Fence(new V(side*11,0,9),new V(side*15,0,9));
+            Fence(new V(side*15,0,9),new V(side*15,0,39));
+        }
+        Fence(new V(-15,0,39),new V(15,0,39));
+        R.state=layoutSeed;
+        // Keep the approach forest identical to the original 26/22/26 m fence.
+        for(int i=0;i<2*CeilToInt(26/.207f)+CeilToInt(22/.207f);i++){_=R.value;_=R.value;}
         foreach(float x in new[]{.4f,2.4f}) Box(trim,x,.98f,-9,.24f,1.96f,.24f);
         Group("Forest");
         for(int i=0;i<215;i++){
@@ -348,12 +361,12 @@ public partial class ArrivalBuilder
             Trees(x,Rand(19,37),Rand(9,23),true);
         }
         for(int j=0;j<26;j++){
-            float x=(j%2==0?1:-1)*Rand(11.8f,18.6f);
+            float x=(j%2==0?1:-1)*Rand(16.5f,20.8f);
             Conifer(x,Rand(-10,18),Rand(4,8));
         }
         for(int j=0;j<46;j++){
             float x=Rand(-22,22);
-            Conifer(x,Rand(17.8f,24),Rand(3,7));
+            Conifer(x,Rand(40,46),Rand(3,7));
         }
         Group("Weeds");
         GroundCover();
@@ -367,6 +380,7 @@ public partial class ArrivalBuilder
             float x=Rand(-11,11),z=Rand(-11,16.7f);
             if((x< -6&&z>-1.3f&&z<3.7f)||(z<1.6f&&Abs(x-1.4f)<Rand(.82f,1.27f))||
                 (Abs(x)<6.7f&&z>1.5f&&z<12.2f)||new Vector2(x+3.5f,z+3.55f).magnitude<.89f)continue;
+            if(z>=12)z+=22;
             float height=Rand(.08f,.43f)*(.38f+PerlinNoise(x*.8f+31,z*.8f+43));
             for(int j=0;j<7;j++){
                 float a=Rand(0,2*PI);
@@ -547,7 +561,7 @@ public partial class ArrivalBuilder
         var rt=new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32);
         cam.targetTexture=rt;
         foreach(var l in walk.headlights)l.enabled=true;
-        foreach(float t in new[]{4f,13f,19.9f,23f,24f,25f,26f,27f,28f,29f,30f,31f,32f,33f,34f,35f,36f,37f,38f,39f,40f,41f,42f,43f,44f,45f,46f}){
+        foreach(float t in new[]{4f,13f,19.9f,23f,24f,25f,26f,27f,28f,29f,30f,31f,32f,33f,34f,35f,36f,37f,38f,39f,40f,41f,42f,43f,44f,45f,46f,47f,48f}){
             shot.Invoke(walk,new object[]{t});
             if(t>23){
                 cam.transform.localRotation=Q.identity;
@@ -573,6 +587,8 @@ public partial class ArrivalBuilder
                 if(t==43){cam.transform.position=new V(-3.35f,1.67f,-.28f);cam.transform.LookAt(new V(-4.93f,1.96f,1.6f));walk.torch.enabled=true;}
                 if(t==44){cam.transform.position=new V(.82f,1.83f,-.86f);cam.transform.LookAt(new V(.13f,2.83f,.45f));}
                 if(t==45){cam.transform.position=new V(3.78f,1.56f,-1.56f);cam.transform.LookAt(new V(3.66f,1.76f,2.61f));walk.torch.enabled=true;}
+                if(t==47){cam.transform.position=new V(23,16,-10);cam.transform.LookAt(new V(0,3,15));}
+                if(t==48){cam.transform.position=new V(12.78f,1.6f,9.8f);cam.transform.LookAt(new V(9.4f,3,14));}
                 if(t==46){cam.transform.position=new V(.35f,1.61f,-1.76f);cam.transform.LookAt(new V(-.61f,1.51f,1.27f));}
                 if(t==27){cam.transform.position=new V(1.4f,1.62f,-4.65f);cam.transform.LookAt(new V(1.4f,1.89f,2));}
             }
@@ -606,16 +622,26 @@ public partial class ArrivalBuilder
             for(int step=0;step<65;step++)cc.Move(new V(0,-.025f,-.06f));
             if(walk.transform.position.z < -9 || walk.transform.position.z > -8.5f)throw new System.Exception("Latch "+walk.transform.position);
             for(int step=0;step<200;step++)cc.Move(new V(0,-.025f,.06f));
-            if(walk.transform.position.z < 2 || walk.transform.position.y < .4f)throw new System.Exception("Porch "+walk.transform.position);
+            if(!walk.AtFrontDoor()||walk.transform.position.z < 2 || walk.transform.position.y < .4f)throw new System.Exception("Porch "+walk.transform.position);
         }
         // Fence continuity, including the corners hidden from the starting position.
         var fence=GameObject.Find("Boundary").GetComponents<BoxCollider>();
         bool Covers(V p)=>walk.barrier.bounds.Contains(p)||fence.Any(f=>f.bounds.Contains(p));
-        for(int j=0;j<=440;j++){
-            float x=Lerp(-11,11,j/440f),z=Lerp(-9,17,j/440f);
-            if(!Covers(new V(x,1,-9))||!Covers(new V(x,1,17))||!Covers(new V(-11,1,z))||!Covers(new V(11,1,z)))
-                throw new System.Exception("Fence gap "+j);
+        void CheckFence(float x,float z){
+            if(!Covers(new V(x,1,z)))throw new System.Exception("Fence gap "+new V(x,1,z));
         }
+        for(int j=0;j<=600;j++){
+            float f=j/600f;
+            CheckFence(Lerp(-11,11,f),-9);CheckFence(Lerp(-15,15,f),39);
+            foreach(float side in new[]{-1,1}){
+                CheckFence(side*11,Lerp(-9,9,f));CheckFence(side*Lerp(11,15,f),9);
+                CheckFence(side*15,Lerp(9,39,f));
+            }
+        }
+        if(!EditorBuildSettings.scenes.Any(s=>s.enabled&&s.path==ArrivalWalk.Interior)||
+            !AssetDatabase.LoadAssetAtPath<SceneAsset>(ArrivalWalk.Interior))
+            throw new System.Exception("HouseStudy not in build");
+        Debug.Log("PORCH OK");
         Debug.Log("ARRIVAL CHECK OK");
     }
 }

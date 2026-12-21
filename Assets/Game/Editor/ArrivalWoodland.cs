@@ -56,6 +56,7 @@ public partial class ArrivalBuilder
     bool ClearForPlants(float x,float z)
     {
         if(z>1.1f&&z<12.5f&&Abs(x)<6.9f)return false;
+        if(z>11.45f&&z<34.5f&&Abs(x)<11.5f)return false;
         if(z>-.85f&&z<3.6f&&x<-6.34f)return false;
         if(z>13.6f&&z<15.75f&&x<3.25f)return false;
         if(z<1.5f&&Abs(x-1.4f)<1.18f)return false;
@@ -80,7 +81,8 @@ public partial class ArrivalBuilder
         for(int i=0;i<86;i++){
             float z=Rand(-11.2f,18.4f);
             float x=(i%2==0?-1:1)*Rand(11.5f,15.3f);
-            if(i%3==0){x=Rand(-14,14);z=Rand(17.5f,20);}
+            if(i%3==0){x=Rand(-14,14);z=Rand(39.5f,42);}
+            if(z>9)x+=Sign(x)*4;
             Place(shrub,i%4<2?1:3,x,-.125f,z,Rand(1.62f,3.54f),Rand(0,360));
         }
         for(int i=0;i<50;i++){
@@ -94,11 +96,14 @@ public partial class ArrivalBuilder
             if(i%4==0){x=Rand(-36,36);z=Rand(26,40);}
             if(Abs(z+15)<8)z-=Sign(-15-z)*8;
             float width=Min(Rand(9,23),Max(9,Abs(z+15)*1.75f));
+            if(z>10&&Abs(x)<25)x+=Sign(x)*10;
+            if(z>20&&Abs(x)<15)z+=24;
             Part(ground,ball,new V(x,-1.55f,z),new V(Min(width,Abs(x)+10),Rand(5,10),width),Q.identity);
         }
         Group("Understory");
         for(int j=0;j<12;j++){
             float z=-7.6f+j*1.93f;
+            if(z>=10)z+=24;
             foreach(int s in new[]{-1,1}){
                 Place(shrub,3,s*Rand(9.91f,10.51f),-.045f,z,Rand(1.85f,2.6f),Rand(0,360));
                 Place(fern,0,s*Rand(9.12f,9.55f),-.04f,z,1.37f,Rand(0,360));
@@ -107,10 +112,10 @@ public partial class ArrivalBuilder
         Place(stump,0,-5.46f,-.072f,-4.93f,1.03f,65,true);
         Place(stump,0,7.71f,-.1f,.54f,1.28f,265,true);
         Place(log,0,-8.85f,-.17f,-6.37f,3.44f,30,true);
-        Place(log,0,8.74f,-.17f,13.38f,3.51f,30,true);
+        Place(log,0,13.14f,-.17f,15.38f,3.51f,30,true);
         Hit(-5.46f,.18f,-4.93f,.6f,.53f,.58f);
         Hit(7.71f,.24f,.54f,.77f,.64f,.75f);
-        foreach(V p in new[]{new V(-8.85f,0,-6.37f),new V(8.74f,0,13.38f)}){
+        foreach(V p in new[]{new V(-8.85f,0,-6.37f),new V(13.14f,0,15.38f)}){
             var t=Node("Fallen trunk",root);t.localPosition=p;t.localRotation=Q.Euler(0,30,0);
             var c=t.gameObject.AddComponent<BoxCollider>();c.center=V.up*.17f;c.size=new V(3,.52f,.53f);
         }
