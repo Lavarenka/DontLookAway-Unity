@@ -16,14 +16,15 @@ public partial class ArrivalBuilder
     {
         var mat=Paint(id,tint);
         Surface(mat,source+"_diff_"+res+".jpg",scale,source+"_nor_gl_"+res+".jpg",false,HouseArt);
-        // Poly Haven ARM -> HDRP: no metal, AO, no detail, smoothness.
+        // Poly Haven ARM -> HDRP: metal, AO, detail coverage, smoothness.
         var input=HouseArt+source+"_arm_"+res+".jpg";
         var mask=HouseArt+source+"_mask.png";
-        if(!File.Exists(mask)||File.GetLastWriteTimeUtc(mask)<File.GetLastWriteTimeUtc(input)){
+        bool useDetail=source=="weathered_plank_siding";
+        if(useDetail||!File.Exists(mask)||File.GetLastWriteTimeUtc(mask)<File.GetLastWriteTimeUtc(input)){
             var tex=new Texture2D(2,2,TextureFormat.RGBA32,false,true);
             tex.LoadImage(File.ReadAllBytes(input));
             var p=tex.GetPixels32();
-            for(int i=0;i<p.Length;i++)p[i]=new Color32(0,p[i].r,0,(byte)(255-p[i].g));
+            for(int i=0;i<p.Length;i++)p[i]=new Color32(0,p[i].r,useDetail?(byte)255:(byte)0,(byte)(255-p[i].g));
             // JPEGs may decode to RGB24, so use a separate RGBA target.
             var packed=new Texture2D(tex.width,tex.height,TextureFormat.RGBA32,false,true);
             packed.SetPixels32(p);packed.Apply();
@@ -164,6 +165,7 @@ public partial class ArrivalBuilder
         WallFace("East",6.5f,7.5f,-90,9,new[]{-2.9f,0,2.9f});
         WallFace("Back",0,12,180,13,new[]{-4.78f,-1.55f,1.72f,4.74f});
         Group("Dormers");
+        FinishRunoff();
         Pitch(-3.55f,1.7f,12,6.8f,2.95f,3.82f,false);
         Pitch(2.95f,3,12,6.8f,3.55f,2.83f,false);
         Sash(-3.55f,8.15f,1.7f,true,true);
@@ -181,6 +183,7 @@ public partial class ArrivalBuilder
     void WallFace(string name,float x,float z,float yaw,float w,float[] centers,bool entry=false)
     {
         Group("Villa"+name);
+        StartWall(w);
         root.SetPositionAndRotation(new V(x,0,z),Q.Euler(0,yaw,0));
         void Boards(float a,float b,float low,float high){
             if(b-a<.005f||high-low<.005f)return;

@@ -10,8 +10,8 @@ using R = UnityEngine.Random;
 
 public partial class ArrivalBuilder
 {
-    Material mildew, tendril, ivy, silk;
-    Mesh leaf, stainPatch;
+    Material tendril, ivy, silk;
+    Mesh leaf;
 
     void PrepareAging()
     {
@@ -54,23 +54,7 @@ public partial class ArrivalBuilder
         leaf=new Mesh();leaf.SetVertices(v);leaf.SetUVs(0,uv);leaf.SetTriangles(ix,0);
         leaf.RecalculateNormals();leaf.RecalculateTangents();
 
-        mildew=Paint("RainStains","ffffff",.24f);
-        mildew.SetTexture("_BaseColorMap",HouseMap("Runoff",512,(u,vv)=>{
-            float blotch=PerlinNoise(9*u,5*vv);
-            float grit=PerlinNoise(u*190,vv*185);
-            float flow=PerlinNoise(67*u+.17f*blotch,2*vv);
-            float depth=.51f*flow+.32f*blotch+.17f*grit;
-            float a=Ramp(.05f,.31f,Min(u,1-u))*Ramp(.1f,.6f,vv)*Ramp(.72f,1.068f,depth+.53f*vv);
-            return new Color(.048f+.057f*grit,.066f+.084f*blotch,.033f+.052f*grit,.86f*a);
-        }));
-        mildew.SetFloat("_SurfaceType",1);mildew.SetFloat("_BlendMode",0);
-        mildew.SetFloat("_EnableBlendModePreserveSpecularLighting",0);
-        mildew.renderQueue=3000;HDMaterial.ValidateMaterial(mildew);
-        stainPatch=new Mesh();
-        stainPatch.vertices=new[]{new V(-.5f,-1,0),new V(-.5f,0,0),new V(.5f,0,0),new V(.5f,-1,0)};
-        stainPatch.uv=new[]{Vector2.zero,Vector2.up,Vector2.one,Vector2.right};
-        stainPatch.triangles=new[]{0,1,2,2,3,0};
-        stainPatch.RecalculateNormals();stainPatch.RecalculateTangents();
+        BeginRunoff();
     }
 
     // Each runner has a woody base and a bare, snapped tip.
@@ -163,9 +147,85 @@ public partial class ArrivalBuilder
         Web(new V(-.135f,1.36f,2.722f),V.back*.51f,V.down*.48f);
     }
 
+    // Store damp marks in the siding's second UV set. No transparent
+    // rectangles above the boards, no sorting or depth bias at long range.
+    const int RunoffSize=2048;
+    const float WallScale=1f/21.5f;
+    readonly Dictionary<string,Vector2> wallOffsets=new();
+    Color32[] runoff;
+    float rowX,rowY;
+
+    void BeginRunoff()
+    {
+        wallOffsets.Clear();
+        rowX=.45f;rowY=0;
+        runoff=new Color32[RunoffSize*RunoffSize];
+        System.Array.Fill(runoff,new Color32(128,128,128,128));
+    }
+
+    void StartWall(float width)
+    {
+        if(rowX+width>21){rowY+=7.1f;rowX=.45f;}
+        if(rowY+6.8f>21.5f)throw new System.InvalidOperationException("Wall atlas full");
+        wallOffsets.Add(root.name,new Vector2(rowX+width*.5f,rowY));
+        rowX+=width+.53f;
+    }
+
+    void WallUV(Mesh mesh,V[] vertices)
+    {
+        var uv=new Vector2[vertices.Length];
+        // Unmarked gables use the neutral, padded corner.
+        if(wallOffsets.TryGetValue(root.name,out var offset))
+            for(int i=0;i<uv.Length;i++)
+                uv[i]=(new Vector2(vertices[i].x,vertices[i].y)+offset)*WallScale;
+        mesh.uv2=uv;
+    }
+
     void Stain(float x,float top,float w,float h,bool rising=false)
     {
-        Part(mildew,stainPatch,new V(x,top,-.004f),new V(w,h,1),Q.Euler(0,0,rising?180:0));
+        Vector2 offset=wallOffsets[root.name];
+        float pixels=RunoffSize*WallScale;
+        float cx=(offset.x+x)*pixels,cy=(offset.y+top)*pixels;
+        float width=w*pixels,height=h*pixels;
+        for(int j=0;j<height;j++){
+            int y=FloorToInt(cy+(rising?j:-j));
+            float v=1-j/height;
+            for(int i=0;i<width;i++){
+                int col=FloorToInt(cx-width*.5f+i);
+                if(col<0||col>=RunoffSize||y<0||y>=RunoffSize)continue;
+                float u=i/width;
+                float blotch=PerlinNoise(9*u,5*v);
+                float grit=PerlinNoise(u*190,v*185);
+                float flow=PerlinNoise(67*u+.17f*blotch,2*v);
+                float depth=.51f*flow+.32f*blotch+.17f*grit;
+                float a=Ramp(.05f,.31f,Min(u,1-u))*Ramp(.1f,.6f,v)*Ramp(.72f,1.068f,depth+.53f*v);
+                // HDRP detail map: R darkens the wood, B raises wet gloss.
+                int k=y*RunoffSize+col;
+                byte shade=(byte)RoundToInt(128-83*Sqrt(a));
+                if(shade<runoff[k].r)
+                    runoff[k]=new Color32(shade,128,(byte)(128+71*a),128);
+            }
+        }
+    }
+
+    void FinishRunoff()
+    {
+        string path=HouseArt+"Runoff.png";
+        var tex=new Texture2D(RunoffSize,RunoffSize,TextureFormat.RGBA32,false,true);
+        tex.SetPixels32(runoff);tex.Apply();
+        File.WriteAllBytes(path,tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);runoff=null;
+        AssetDatabase.ImportAsset(path);
+        var ti=(TextureImporter)AssetImporter.GetAtPath(path);
+        ti.sRGBTexture=false;ti.wrapMode=TextureWrapMode.Clamp;
+        ti.SaveAndReimport();
+        siding.SetTexture("_DetailMap",AssetDatabase.LoadAssetAtPath<Texture2D>(path));
+        siding.SetFloat("_LinkDetailsWithBase",0);
+        siding.SetFloat("_UVDetail",1);
+        siding.SetColor("_UVDetailsMappingMask",new Color(0,1,0,0));
+        siding.SetFloat("_DetailNormalScale",0);
+        siding.SetFloat("_DetailSmoothnessScale",.65f);
+        HDMaterial.ValidateMaterial(siding);EditorUtility.SetDirty(siding);
     }
 
     // Extruded fracture contours for both the clapboards and the nailed window.

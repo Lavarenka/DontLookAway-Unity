@@ -158,6 +158,7 @@ public partial class ArrivalBuilder
             if(m==oak && Abs(a.z)>.5f)uv[i]=new Vector2(p.y,p.x);
             if(m==wood && (root.name=="Boundary"||root.name=="Gate"))uv[i]=new Vector2(uv[i].y,uv[i].x);
         }
+        if(m==siding)WallUV(mesh,v);
         mesh.uv=uv;mesh.RecalculateTangents();
     }
     void PrepareYard()
