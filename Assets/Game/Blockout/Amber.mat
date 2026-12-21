@@ -113,10 +113,10 @@ Material:
     - _ZTestTransparent: 4
     - _ZWrite: 1
     m_Colors:
-    - _Color: {r: 2.5000002, g: 1.7058824, b: 0.8431372, a: 2.5}
+    - _Color: {r: 1.8500001, g: 1.2696079, b: 0.7037255, a: 1.85}
     - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
     - _EmissiveColor: {r: 0, g: 0, b: 0, a: 1}
     - _EmissiveColorLDR: {r: 0, g: 0, b: 0, a: 1}
-    - _UnlitColor: {r: 2.5, g: 1.7058824, b: 0.84313726, a: 2.5}
+    - _UnlitColor: {r: 1.85, g: 1.2696079, b: 0.7037255, a: 1.85}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

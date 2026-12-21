@@ -68,3 +68,8 @@ Room resonances, TV noise, rain, scraping, impacts, early reflections and stereo
 ## Patina · Poly Haven CC0
 
 [Grandfather clock](https://polyhaven.com/a/vintage_grandfather_clock_01), [vintage suitcases](https://polyhaven.com/a/vintage_suitcase), [worn cracked plaster](https://polyhaven.com/a/worn_cracked_plaster), [worn wood](https://polyhaven.com/a/wood_floor_worn). Converted to FBX, simplified clock glazing, packed HDRP masks and configured materials for Unity. [CC0](https://polyhaven.com/license).
+
+## Arrival · Courtyard
+
+- Poly Haven, CC0. [Forest Ground 04](https://polyhaven.com/a/forest_ground_04), [Gravelly Sand](https://polyhaven.com/a/gravelly_sand), rustic stone wall 02, rusty metal 03, worn table wood and peeling paint. The pine and fir meshes and textures were adapted from the Godot project forest assets (Pine Tree 01 and Fir Sapling Medium). Meshes converted to OBJ.
+- Existing project recordings from the Godot audio and audio/intro folders. Engine, car door and wind are the intro edits from [Sonniss GDC 2026](https://sonniss.com/gameaudiogdc). Heavy door creaking 05 by rambler52, Freesound, CC0. Door, lock clicks and four step clips reused from the project library. See the Godot project's CREDITS.txt for the original audio notes.

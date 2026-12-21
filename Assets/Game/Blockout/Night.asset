@@ -305,10 +305,10 @@ MonoBehaviour:
     m_Value: 0
   top:
     m_OverrideState: 1
-    m_Value: {r: 0.028, g: 0.05, b: 0.103, a: 1}
+    m_Value: {r: 0.019, g: 0.037, b: 0.081, a: 1}
   middle:
     m_OverrideState: 1
-    m_Value: {r: 0.14, g: 0.24, b: 0.38, a: 1}
+    m_Value: {r: 0.135, g: 0.207, b: 0.29, a: 1}
   bottom:
     m_OverrideState: 1
     m_Value: {r: 0.009, g: 0.012, b: 0.017, a: 1}
@@ -400,10 +400,10 @@ MonoBehaviour:
     m_Value: 0
   maximumHeight:
     m_OverrideState: 1
-    m_Value: 17
+    m_Value: 8
   meanFreePath:
     m_OverrideState: 1
-    m_Value: 61
+    m_Value: 35
   enableVolumetricFog:
     m_OverrideState: 1
     m_Value: 1

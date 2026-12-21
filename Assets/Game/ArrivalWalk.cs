@@ -10,7 +10,11 @@ public sealed class ArrivalWalk : MonoBehaviour
     public Transform car, door, gate, bolt;
     public BoxCollider barrier;
     public Light[] headlights;
-    public AudioClip drive, open, shut, hinge, latch;
+    public AudioClip drive, open, shut, hinge, latch, gateShut, wind;
+    public AudioClip[] steps;
+    AudioSource motor, air, gateNoise;
+    float stride;
+    int nextStep;
     AudioSource sound;
     float elapsed;
     bool playing=true;
@@ -24,7 +28,9 @@ public sealed class ArrivalWalk : MonoBehaviour
         body.enabled=false;
         barrier.enabled=false;
         foreach(var l in headlights) l.enabled=true;
-        sound.clip=drive; sound.Play();
+        motor=gameObject.AddComponent<AudioSource>(); motor.clip=drive; motor.loop=true; motor.Play();
+        air=gameObject.AddComponent<AudioSource>(); air.clip=wind; air.loop=true; air.Play();
+        gateNoise=gameObject.AddComponent<AudioSource>();gateNoise.clip=hinge;
         Shot(0);
         Cursor.lockState = CursorLockMode.Locked;
     }
@@ -55,10 +61,16 @@ public sealed class ArrivalWalk : MonoBehaviour
     }
     void Finish()
     {
+        motor.Stop();gateNoise.Stop();air.volume=.24f;
         Shot(23); playing=false; pitch=-21;
         barrier.enabled=true;
         body.enabled=true;
         foreach(var l in headlights) l.enabled=false;
+    }
+    static readonly float[] Footfalls={8.91f,9.39f,10.68f,11.21f,11.76f,12.31f,12.89f,13.47f,15.32f,15.86f,16.42f,16.99f};
+    void Step()
+    {
+        sound.PlayOneShot(steps[nextStep++%steps.Length],.55f);
     }
     void Update()
     {
@@ -71,7 +83,14 @@ public sealed class ArrivalWalk : MonoBehaviour
             elapsed+=Time.deltaTime;
             if(Input.GetKeyDown(KeyCode.Space)){sound.Stop();sound.PlayOneShot(latch);Finish();return;}
             void Cue(float at,AudioClip clip){if(before<at&&elapsed>=at)sound.PlayOneShot(clip);}
-            Cue(7.1f,open);Cue(10.22f,shut);Cue(13.7f,hinge);Cue(18.4f,hinge);Cue(19.65f,shut);Cue(20.18f,latch);
+            motor.volume=.63f*(1-Ease(elapsed,5.5f,7.12f));
+            motor.pitch=1.03f-.29f*Ease(elapsed,2,7);
+            air.volume=.06f+.18f*Ease(elapsed,7,9);
+            Cue(7.1f,open);Cue(7.93f,shut);Cue(19.65f,gateShut);Cue(20.18f,latch);
+            if((before<13.7f&&elapsed>=13.7f)||(before<18.4f&&elapsed>=18.4f)){gateNoise.time=1.49f;gateNoise.Play();}
+            float progress=elapsed-(elapsed<18.4f?13.7f:18.4f);
+            gateNoise.volume=.51f*(1-Ease(progress,.81f,1.33f));
+            foreach(float t in Footfalls)if(before<t&&elapsed>=t)Step();
             Shot(elapsed);
             if(elapsed>=23)Finish();
             return;
@@ -81,6 +100,9 @@ public sealed class ArrivalWalk : MonoBehaviour
         eyes.transform.localRotation = Quaternion.Euler(pitch, 0, 0);
         if (Input.GetKeyDown(KeyCode.F)) torch.enabled = !torch.enabled;
         Vector3 move = transform.right * Input.GetAxisRaw("Horizontal") + transform.forward * Input.GetAxisRaw("Vertical");
+        var last=transform.position;
         body.SimpleMove(Vector3.ClampMagnitude(move, 1) * (Input.GetKey(KeyCode.LeftShift) ? 4 : 2.2f));
+        stride+=Vector3.ProjectOnPlane(transform.position-last,Vector3.up).magnitude;
+        if(stride>=1.14f&&body.isGrounded){stride=0;Step();}
     }
 }
