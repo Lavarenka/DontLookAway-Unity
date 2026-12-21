@@ -279,10 +279,8 @@ public partial class ArrivalBuilder
                 for(int s=0;s<4;s++)Beam(pine,new V(xx,.21f,zz),new V(xx+Rand(-.18f,.18f),Rand(.32f,.75f),zz+Rand(-.14f,.14f)),.033f);
             }
         }
-        for(int j=0;j<14;j++){
-            float z=-6.91f+j*.485f;
-            Box(stone,1.4f+Rand(-.08f,.08f),.024f,z,Rand(.88f,1.23f),.049f,Rand(.34f,.45f));
-        }
+        Footpath();
+        for(int i=0;i<42;i++)_ = R.value;
         for(int i=0;i<96;i++){
             float x=Rand(-10,10),z=Rand(-8,16);
             if(Abs(x-1.4f)<1.43f|| (z>0&&Abs(x)<7))continue;
@@ -381,16 +379,9 @@ public partial class ArrivalBuilder
     void Grounds()
     {
         Group("Street");
-        Box(ground,0,-.13f,-20,220,.24f,240);Hit(0,-.13f,-20,220,.24f,240);
-        Box(road,1.4f,0,-48,5.7f,.02f,70);
-        Box(road,0,0,-15,150,.025f,5.5f);
-        Box(road,1.4f,0,-8,2.22f,.02f,15);
-        var wet=Paint("Wet","383c3c",.89f);
-        for(int i=0;i<90;i++){
-            float z=Rand(-69,-4);
-            float x=1.4f+(i%2==0?1:-1)*Rand(.71f,.79f);
-            Part(wet,round,new V(x,.014f,z),new V(Rand(.18f,.33f),.003f,Rand(1.85f,4.62f)),Q.identity);
-        }
+        Roadbed();
+        // Preserve the original seeded layout of the trees and fences.
+        for(int i=0;i<360;i++)_ = R.value;
         for(int i=0;i<6;i++){
             float z=-11-i*13;
             Box(bark,-3.4f,3.45f,z,.23f,6.9f,.23f);
@@ -568,6 +559,7 @@ public partial class ArrivalBuilder
         sky.multiplier.Override(.72f);
         sky.exposure.Override(0);
         sky.rotation.Override(73);
+        sky.updateMode.Override(EnvironmentUpdateMode.OnDemand);
         var exposure=FX<Exposure>();exposure.mode.Override(ExposureMode.Fixed);exposure.fixedExposure.Override(-.74f);
         var fog=FX<Fog>();fog.enabled.Override(true);fog.enableVolumetricFog.Override(true);
         fog.meanFreePath.Override(22);fog.maximumHeight.Override(9);fog.depthExtent.Override(65);
@@ -602,7 +594,7 @@ public partial class ArrivalBuilder
         cam.tag="MainCamera";cam.fieldOfView=68;cam.nearClipPlane=.035f;cam.farClipPlane=220;
         var hdrp=cam.gameObject.AddComponent<HDAdditionalCameraData>();
         hdrp.clearColorMode=HDAdditionalCameraData.ClearColorMode.Sky;
-        hdrp.antialiasing=HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing;
+        hdrp.antialiasing=HDAdditionalCameraData.AntialiasingMode.SubpixelMorphologicalAntiAliasing;
         cam.gameObject.AddComponent<AudioListener>();
         walk.eyes=cam;
         walk.torch=Lamp(cam.transform,"Flashlight",new V(.1f,-.08f,.14f),LightType.Spot,new Color(1,.92f,.78f),64,15);
@@ -614,6 +606,7 @@ public partial class ArrivalBuilder
         walk.hinge=Recording("creak.wav");walk.latch=Recording("lock_click.wav");
         walk.wind=Recording("i_wind.ogg");
         walk.steps=Enumerable.Range(0,4).Select(i=>Recording("step"+i+".wav")).ToArray();
+        InstallWeather(walk);
         AssetDatabase.SaveAssets();
         if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new System.Exception("Save failed");
         EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)}.Concat(EditorBuildSettings.scenes.Where(s=>s.path!=ScenePath)).ToArray();
@@ -631,7 +624,7 @@ public partial class ArrivalBuilder
         var rt=new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32);
         cam.targetTexture=rt;
         foreach(var l in walk.headlights)l.enabled=true;
-        foreach(float t in new[]{4f,13f,19.9f,23f,24f,25f,26f,27f,28f,29f,30f,31f}){
+        foreach(float t in new[]{4f,13f,19.9f,23f,24f,25f,26f,27f,28f,29f,30f,31f,32f,33f,34f,35f}){
             shot.Invoke(walk,new object[]{t});
             if(t>23){
                 cam.transform.localRotation=Q.identity;
@@ -642,9 +635,17 @@ public partial class ArrivalBuilder
                 if(t==29){cam.transform.position=new V(5,1.6f,13.7f);cam.transform.LookAt(new V(-3,.86f,14.55f));}
                 if(t==30){walk.torch.enabled=false;cam.transform.position=new V(-2,1.62f,-4.85f);cam.transform.LookAt(new V(-7.72f,1.41f,-5.18f));}
                 if(t==31){cam.transform.position=new V(7.58f,1.55f,10.5f);cam.transform.LookAt(new V(9,1.25f,15));}
+                if(t>=32)walk.torch.enabled=false;
+                if(t==32){cam.transform.position=new V(1.4f,1.62f,-8.26f);cam.transform.LookAt(new V(1.4f,0,-4.72f));}
+                if(t==33){cam.transform.position=new V(1.4f,1.64f,-9.77f);cam.transform.LookAt(new V(1.4f,.05f,-15.4f));}
+                if(t==34){cam.transform.position=new V(4.95f,1.7f,-16);cam.transform.LookAt(new V(0,4,1));}
+                if(t==35){cam.transform.position=new V(1.4f,1.62f,-7.31f);cam.transform.LookAt(new V(1.4f,0,-4.8f));walk.torch.enabled=true;}
                 if(t==27){cam.transform.position=new V(1.4f,1.62f,-4.65f);cam.transform.LookAt(new V(1.4f,1.89f,2));}
             }
-            for(int n=0;n<5;n++)cam.Render();
+            var weather=Object.FindAnyObjectByType<ArrivalWeather>();
+            if(!weather.rainfall||!weather.thunder||weather.foliage.Length<150)throw new System.Exception("Weather bindings");
+            weather.ApplyWeather(t,t==34?.86f:0);
+            for(int n=0;n<6;n++)cam.Render();
             RenderTexture.active=rt;
             var img=new Texture2D(1280,720,TextureFormat.RGB24,false);
             img.ReadPixels(new Rect(0,0,1280,720),0,0);img.Apply();

@@ -81,3 +81,7 @@ Room resonances, TV noise, rain, scraping, impacts, early reflections and stereo
 - [Fern 02](https://polyhaven.com/a/fern_02), [Shrub 02](https://polyhaven.com/a/shrub_02), [Grass Medium 01](https://polyhaven.com/a/grass_medium_01), [Nettle Plant](https://polyhaven.com/a/nettle_plant)
 - [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01), [Tree Stump 01](https://polyhaven.com/a/tree_stump_01), [Dead Tree Trunk 02](https://polyhaven.com/a/dead_tree_trunk_02)
 - [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), adapted for the night sky.
+
+## Arrival · Rain and thunder
+
+i_storm.ogg and i_thunder.ogg are the existing intro edits from the Godot project (audio/intro), sourced from the [Sonniss GDC 2026 bundle](https://sonniss.com/gameaudiogdc). The wet terrain blends the existing Forest Ground 04 and Gravelly Sand materials from Poly Haven.
